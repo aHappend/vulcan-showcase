@@ -49,6 +49,10 @@
 
 > **在研极限高并行批次（`512 MACs` 与原生 `266.67 MHz ddr_clk`）：** 新一代 **Anvil** 大模型/混合专家/编码器芯片群（`ANVIL-Q1-HT2`、`ANVIL-Q2-HT`、`ANVIL-QN1-HT`、`ANVIL-QN4-HT`、`ANVIL-D1-HT`、`ANVIL-DSPARK1-HT/HT2`、`ANVIL-E1-HT/HT2`、`ANVIL-E2-HT`、`ANVIL-EN1-HT`、`ANVIL-SE1-HT/HT2` [35B MoE]、`ANVIL-SE2-HT/HT2` [26B MoE]）以及直启 Linux 6.6 的 RISC-V 计算机芯片（`HAMMER-S1`、`HAMMER-V5.1`）正依托 `512-MAC` 阵列、8 笔在途 `64-beat` DDR4 连续突发（`12.5–15.0 GB/s`）与 `T=32..64` Prefill 权重复用分块全速推进。
 
+## 实时演示：Qwen3-0.6B 在板上对话
+
+[**Qwen3-0.6B 板上对话**](demos/qwen3-0.6b-board-chat/README.zh-CN.md)：由 Vulcan 构建的 Qwen3-0.6B（W4G128）解码器，在 Arria 10 板卡上实时回答十个问题，每个 token 都由 FPGA 生成。交付的加速器与参考结果逐位一致，解码速度 **89.9 tok/s**（达到板卡 DDR4 带宽的 84.9%）。
+
 ## 2. 可复用基础 RTL IP 核目录（`projects/` 与独立仓库）
 
 | IP 核名称 | 微架构特性 | 验证覆盖摘要 |
