@@ -18,13 +18,13 @@ A **Qwen3-0.6B** decoder accelerator, built end to end by **Vulcan** from a natu
 ## Results of the delivered accelerator (board verification)
 
 - **Bit-exact:** 4,255 generated tokens and their fp32 logits match the W4G128 reference bit for bit over three runs (23,409 verified observations); two deliberately corrupted controls are detected.
-- **Decode speed:** **89.9 / 80.7 / 72.3 / 62.1 tok/s** at context 32 / 256 / 512 / 900; prefill 100.8 tok/s.
+- **Decode speed (device rate, cycle counter):** **89.9 / 80.7 / 72.3 / 62.1 tok/s** at context 32 / 256 / 512 / 900; prefill 100.8 tok/s.
 - **Memory bandwidth:** 28.99 GB/s measured, **84.9 %** of the board's 34.13 GB/s peak.
 - **Stability:** 12,765 tokens generated token-exact in one continuous board session.
 
 ## Live demo
 
-Ten questions, each asked in its own fresh conversation on one board image (question 2 excepted, see the note). Across the two demo sessions the board decoded **2,201 tokens at 68–91 tok/s** (it slows as the context grows); time to first token was 2.6–5.6 s, dominated by the host link that feeds the prompt. Answers are printed exactly as the board produced them, including the model's mistakes.
+Ten questions, each asked in its own fresh conversation on one board image (question 2 excepted, see the note). Across the two demo sessions the board decoded **2,201 tokens at 68–91 tok/s device rate** (measured by the accelerator's cycle counter; it slows as the context grows). The rate a user sees on the screen is lower, about **6.6 tok/s**, because this demo's host drives the board one register access at a time over a remote bridge; that host link, not the accelerator, sets the observed speed. Time to first token was 2.6–5.6 s for the same reason. Answers are printed exactly as the board produced them, including the model's mistakes.
 
 ### 1. Explain the difference between climate and weather in simple English for a 10-year-old kid.
 
