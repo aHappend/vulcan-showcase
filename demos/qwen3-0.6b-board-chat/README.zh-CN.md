@@ -1,30 +1,60 @@
 # Qwen3-0.6B 在 FPGA 板上实时对话
 
-[English](README.md) · [返回展示主页](../../README.zh-CN.md)
+[English](README.md) · [返回展示主页](../../README.zh-CN.md) · [Gemma-4-E4B 演示](../gemma4-e4b-board-chat/README.zh-CN.md)
 
-一个由 **Vulcan** 根据自然语言意图端到端生成的 **Qwen3-0.6B** 解码加速器，在一块真实的 **Intel Arria 10 GX** 板卡（PCIe Gen3x8 + 2 × DDR4）上实时回答问题。下面的每一个 token 都由 FPGA 生成；主机只负责分词、发送提示和打印回复。
+这是由 **Vulcan** 根据一份书面意图生成的 **Qwen3-0.6B** 解码加速器，正在一块真实的 **Intel Arria 10 GX** FPGA 板卡上实时回答问题。整个模型都跑在 FPGA 上：全部 28 层 Transformer 加上输出头，4 位权重从板载 DDR4 流式读入。主机只做三件事：分词、查出每个 token 的嵌入向量、打印回复。
 
 ## 配置
 
-| 项目 | 数值 |
+| 项目 | 内容 |
 |---|---|
-| 模型 | Qwen3-0.6B，全部 28 层，完整 151,936 词表 |
-| 权重 | W4G128（4 位权重，每 128 个一组），每个 token 读取 310 MB |
-| 板卡 | Intel Arria 10 GX `10AX115N3F40E2SG`，PCIe Gen3x8，2 × DDR4（峰值 34.13 GB/s） |
-| 加速器时钟 | 200 MHz |
-| 解码方式 | 贪心解码，聊天模板关闭"思考"模式，上下文 1,024 个 token |
-| 演示日期 | 2026-12-11 |
+| 模型 | Qwen3-0.6B，全部 28 层，完整的 151,936 词表，没有任何裁剪 |
+| 权重 | W4G128（4 位权重，每 128 个一组，每组配一个 fp16 缩放因子和一个 4 位零点），每生成一个 token 读取 310 MB |
+| 板卡 | Intel Arria 10 GX `10AX115N3F40E2SG`，2 × DDR4（内存带宽上限 34.13 GB/s） |
+| 计算时钟 | 200 MHz |
+| 解码方式 | 贪心解码，使用模型自带的聊天模板并关闭“思考”模式，上下文最长 1,024 个 token |
+| 演示方式 | 10 个问题，每题单独开一段新对话；回复遇到轮次结束符或满 400 个 token 即停止 |
+| 演示日期 | 2026-12-13 |
 
-## 交付加速器的板上验证结果
+## 交付设计的上板表现
 
-- **逐位一致：** 4,255 个生成 token 及其 fp32 logits，在三轮运行中与 W4G128 参考结果逐位一致（共 23,409 项观测）；两个故意改错的对照组均被检出。
-- **解码速度（板上速度，按周期计数器）：** 上下文 32 / 256 / 512 / 900 时分别为 **89.9 / 80.7 / 72.3 / 62.1 tok/s**；预填充 100.8 tok/s。
-- **内存带宽：** 实测 28.99 GB/s，达到板卡峰值 34.13 GB/s 的 **84.9%**。
-- **稳定性：** 一次连续的上板会话中生成 12,765 个 token，全部逐位正确。
+以下是完整验证套件在板上的运行结果：
 
-## 实时演示
+- **逐位一致：** 33 条提示词加 3 段多轮对话（共 15 轮）。三次重复运行中，每个生成的 token 及其 fp32 logit 都与 W4G128 参考结果逐位相同（每次运行 4,255 个 token；8,510 项检查全部通过）。
+- **解码速度（器件速率¹）：** 上下文为 32 / 256 / 512 / 900 时分别达到 **89.9 / 80.7 / 72.3 / 62.1 tok/s**；608 个 token 的提示词，预填充速度为 100.8 tok/s。
+- **内存带宽：** 实测 28.98 GB/s，达到板卡 34.13 GB/s 上限的 **84.9%**。
+- **稳定性：** 在一次不间断的上板运行中连续生成 12,765 个 token，中途没有重新烧写、复位或断点续跑，全部逐 token 正确。
+- **交互式对话程序：** 一段 7 轮对话带着完整历史，一直聊到 1,024 上下文中的第 1,004 个 token，全程逐 token 正确；到达上下文上限时，程序会明确提示。
 
-十个问题，每题在同一个板上镜像里各开一段新对话（第 2 题例外，见说明）。两次演示会话中板卡共解码 **2,201 个 token，板上速度 68–91 tok/s**（由加速器的周期计数器测得，上下文越长越慢）。用户在屏幕上看到的速度要低得多，约 **6.6 tok/s**：本次演示的主机通过远程桥接程序逐个寄存器地驱动板卡，观察到的速度由这条主机链路决定，而不是加速器本身。首个 token 的等待时间为 2.6–5.6 秒，原因相同。回答按板卡生成的原样列出，模型的错误也保留。
+## 演示运行：每个 token 都与软件参考一致
+
+在这几次演示运行中，每个回答的每一个 token 都与软件参考一致：**10 个问题全部吻合，共 1,753 个 token**。
+
+软件参考是用同一份量化权重做的 W4G128 贪心解码，使用模型的聊天模板，输入的对话历史也与板卡收到的完全相同。这是一项硬件工作：硬件的职责，就是把量化模型应当算出的结果原样算出来。只要回答与参考逐 token 一致，它就是正确的硬件结果，不论这个 0.6B 模型说了什么。此外，每段对话开始前，对话程序都会先对照参考做一次内置自检，十次全部通过。
+
+关于量化的背景：与未量化的 fp32 模型相比，4 位权重可能会改变回答的措辞。板卡对标的，是它实际运行的那个量化模型。
+
+演示期间，板卡的解码速度为 **74.6–90.7 tok/s**（器件速率¹）。
+
+| # | 问题 | 板上 token 数² | 与参考一致 | 最小 top-2 logit 差³ |
+|---:|---|---:|:---:|---:|
+| 1 | 给 10 岁孩子讲清气候与天气的区别 | 129 | ✓ | 0.0362 |
+| 2 | 把一句话译成地道的法语 | 15 | ✓ | 0.3417 |
+| 3 | 猫、狗、老鼠谁大谁小的推理 | 139 | ✓ | 0.0095 |
+| 4 | 写一首海边日出的四行短诗 | 36 | ✓ | 0.1651 |
+| 5 | 用 AI 学习的三个优点和三个缺点 | 321 | ✓ | 0.0060 |
+| 6 | 买书打九折的应用题 | 231 | ✓ | 0.0088 |
+| 7 | 把一句话改写得更正式 | 9 | ✓ | 0.0104 |
+| 8 | 五种濒危动物及其主要栖息地 | 400 | ✓ | 0.0140 |
+| 9 | 同时收到两个人相互矛盾的指示怎么办 | 400 | ✓ | 0.0017 |
+| 10 | 关于人工智能的一个常见误解 | 73 | ✓ | 0.0391 |
+| | **合计** | **1,753** | **10/10** | |
+
+最小的差值 0.0017 出现在第 9 题：在那一步，模型排名前两位的候选几乎打平，而板卡选出的仍然恰好是参考结果中的那个 token。
+
+## 精选示例
+
+从十个回答中挑出五个可读性较好的，均按板卡生成的原文照录。
 
 ### 1. Explain the difference between climate and weather in simple English for a 10-year-old kid.
 
@@ -43,8 +73,6 @@ So, climate is about the long-term, and weather is about the short-term.
 ```text
 La meilleure façon de prévoir le futur est de le créer.
 ```
-
-> **说明：**与第 1 题在同一段对话中提问（第一次演示）；其余每题都是独立的新对话。
 
 ### 3. If a cat is bigger than a mouse, and a dog is bigger than a cat, is a mouse smaller than a dog? Why?
 
@@ -74,123 +102,41 @@ The sky paints the horizon in gold,
 A sunrise, a peaceful time.
 ```
 
-### 5. What are three pros and three cons of using AI for studying?
-
-```text
-**Pros of Using AI for Studying:**
-
-1. **Personalized Learning Paths:** AI can tailor study plans to individual needs, helping users learn at their own pace and focus on specific subjects or skills.
-
-2. **Access to Expertise:** AI can access a vast database of knowledge, including books, articles, and research, which can be used to enhance learning and problem-solving skills.
-
-3. **Interactive Learning Tools:** AI can provide interactive learning tools, such as quizzes, practice exercises, and real-time feedback, which can improve learning outcomes and engagement.
-
-**Cons of Using AI for Studying:**
-
-1. **Over-reliance on AI:** Over-reliance on AI can lead to a lack of critical thinking and problem-solving skills, as students may not develop the ability to think independently or solve complex problems.
-
-2. **Lack of Human Interaction:** AI may not provide the same level of personal interaction and support as human teachers or mentors, which can be a concern for some students.
-
-3. **Potential for Misinformation:** AI systems may not always be accurate or reliable in providing information, which could lead to misinformation or incorrect information being shared with students.
-
-4. **Job Market Displacement:** The rise of AI could lead to job displacement in certain fields, which may affect the job market and the future of certain professions.
-
-5. **Data Privacy Concerns:** Using AI for studying may involve collecting and analyzing personal data, which could raise concerns about privacy and data security.
-
-These pros and cons can be considered to help in making informed decisions about using AI for studying.
-```
-
 ### 6. Solve this word problem: If one book costs $7, how much do 9 books cost, with a 10% discount?
 
 ```text
 Let's solve this step by step:
 
+### Given:
 - One book costs $7.
 - We want to find the cost of **9 books** with a **10% discount**.
 
+### Step 1: Find the cost of 1 book.
 - $1 \text{ book} = \$7$.
 
+### Step 2: Find the cost of 9 books.
 - $9 \text{ books} = 9 \times \$7 = \$63$.
 
+### Step 3: Apply a 10% discount.
 - A 10% discount means we're **10% off** the total cost.
 - So, we calculate:
   $$
   \text{Discounted cost} = \text{Total cost} \times (1 - \frac{10}{100}) = 63 \times 0.9
   $$
 
+### Step 4: Compute the final cost.
 - $63 \times 0.9 = \$56.70$
 
+### Final Answer:
 $$
 \boxed{\$56.70}
 $$
 ```
 
-### 7. Rewrite this sentence in a more formal style: "I think this plan will work really well."
+---
 
-```text
-I believe this plan will effectively work.
-```
+¹ **器件速率：** 由设计自带的周期计数器在 200 MHz 计算时钟下测得的每秒 token 数。主机端看到的对话速度要低一些，这几次运行约为 6.7 tok/s，因为实验室里主机与板卡之间的链路每访问一次寄存器都要往返一趟。这是实验环境的特点，与设计本身无关。
 
-### 8. Name 5 endangered animals and where they mainly live.
+² 与参考逐一比对的生成 token 数，包含轮次结束符。第 8、9 题达到了 400 个 token 的回复上限。
 
-```text
-Here are five endangered animals and their main habitats:
-
-1. **Gila Monkeys**  
-   - **Main Habitat**: Central and South American lowland forests, particularly in countries like Brazil, Colombia, and Peru.  
-   - **Why They're Endangered**: These monkeys are highly vulnerable due to habitat loss and human encroachment. They rely on dense canopy trees, which are destroyed as deforestation progresses.
-
-2. **Green River Sharks**  
-   - **Main Habitat**: The Green River in the United States, specifically in states like California, New York, and Florida.  
-   - **Why They're Endangered**: These sharks are critically endangered due to overfishing and habitat destruction along the river. They inhabit a specific area where human activity disrupts the natural balance.
-
-3. **Green Sea Turtles**  
-   - **Main Habitat**: The Atlantic coast near the Gulf of Mexico, including the Florida Keys, New England, and the Gulf of Mexico.  
-   - **Why They're Endangered**: These turtles face threats from climate change, habitat loss, and human disturbance. They are also facing a decline in sea levels, which affects their nesting sites.
-
-4. **Bengal Tigers**  
-   - **Main Habitat**: The Indian subcontinent, particularly in states like Assam, Punjab, and Haryana.  
-   - **Why They're Endangered**: These tigers face habitat loss and poaching due to local communities exploiting their food. They are also facing threats from human encroachment and illegal hunting.
-
-5. **Indian Monkeys**  
-   - **Main Habitat**: The Indian subcontinent, specifically in states like Assam, Punjab, and Haryana.  
-   - **Why They're Endangered**: These monkeys are critically endangered due to habitat loss, poaching, and deforestation. They are also facing threats from climate change and human encroachment.
-
-These animals face significant threats from human activities and environmental changes, making it crucial to protect their habitats and implement conservation programs to ensure their survival.
-```
-
-> **说明：**事实错误：“Gila monkeys”“Green River sharks”并不存在，孟加拉虎的分布也写错了，这是 0.6B 小模型的典型表现。
-
-### 9. What would you do if you got conflicting instructions from two different people at the same time?
-
-```text
-If I were to face conflicting instructions from two different people at the same time, I would need to approach this situation with a combination of flexibility, integrity, and a willingness to adapt. Here’s how I might handle it:
-
-1. **Acknowledge the Conflict**: First, I would acknowledge the conflict. It’s important to recognize that conflicting instructions can happen in various situations, whether in a professional setting, a personal situation, or a personal life.
-
-2. **Reflect on the Purpose**: I would reflect on the purpose behind the conflicting instructions. Is the goal to achieve something, or is it to follow a different path? This reflection helps me understand what the conflicting instructions might be aiming for, and how I can adjust my approach accordingly.
-
-3. **Seek Common Ground**: I would look for areas where both instructions might be aligned. For example, if one instruction is about a specific task, the other might be about a different task, but both are important. I would aim to find a way to work on both tasks, even if they are at different times or in different contexts.
-
-4. **Prioritize the Most Important Task**: If the conflicting instructions are from two different people, I would prioritize the task that is most important to me. This might mean that I would choose one instruction over the other, but I would also ensure that I am doing the other instruction as well, even if it means some time or effort being spent on it.
-
-5. **Stay Open to Change**: I would remain open to change, even if it means adjusting my approach or methods. It’s important to adapt to new information or new instructions, even if it means making a decision or taking a different path.
-
-6. **Maintain Integrity**: I would always maintain my integrity, which means I would not compromise my values or principles in the face of conflicting instructions.
-
-7. **Act on the Best Option**: If I am to act on the best option, I would choose the instruction that aligns with my values and goals. This might mean that I would choose a different approach or method, but I would ensure that I am doing the best possible in the face of conflicting instructions.
-
-In this way, I would be able to navigate the situation with flexibility, integrity, and a commitment to my own values and goals.
-```
-
-### 10. Tell me one common misunderstanding about artificial intelligence.
-
-```text
-One common misunderstanding about AI is that it can be trusted without any limitations or ethical considerations. In reality, AI systems, especially those involving complex decision-making, rely on ethical frameworks and transparency to ensure accountability and fairness. This misunderstanding often leads to the assumption that AI can be fully controlled or optimized without any constraints, which is a critical oversight in modern AI development.
-```
-
-## 这说明了什么
-
-- **硬件按设计工作：** 每段对话开始前都会对照参考结果自检，解码速度始终接近板卡带宽的上限。
-- **回答是 0.6B 模型的水平：** 算术、简单推理、翻译和一般性建议都还不错；具体事实（第 8 题）可能被编造。加速器只是逐位复现模型，不会让模型更聪明。
-- **小模型更需要独立对话：** 之前一次把十个问题放在同一段对话里，前一题的法语翻译会串进后面的回答；改成一题一段对话后，这个问题就消失了。
+³ 该回答的参考解码中，各步最高 logit 与次高 logit 之差的最小值。
