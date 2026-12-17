@@ -17,7 +17,7 @@ A block-parallel **speculative-decoding drafter** for **Qwen3-4B**, produced by 
 | Test | 53 sequences (38 prompts and multi-turn conversations, up to 128 new tokens each) decoded by Qwen3-4B with the drafter in the loop; all 1,447 draft rounds recorded and replayed on the board, at contexts of 38 to 1,821 positions |
 | Board runs | 2026-12-13 (replay); negative controls repeated on 2026-12-14 |
 
-## The delivered design on the board
+## Board verification
 
 Results of the board replay:
 
@@ -46,7 +46,7 @@ Tokens per round²:
 
 - **Difference: −0.0096 tokens per round (−0.29 %), 95 % CI [−0.052, +0.034]** (10,000-resample bootstrap over the 53 sequences). The interval includes zero: on this suite, 4-bit quantization costs no measurable acceptance.
 - The context buckets move with the prompt mix more than with context. The suite was built to cover contexts and languages for the correctness replay, not as an acceptance benchmark: 78 % of its rounds are chat, facts, Chinese, long documents or story turns.
-- **Output rows** (offline, on a CPU): over all 21,705 rows of the 1,447 recorded rounds, the unquantized drafter's rows against the W4G128 reference rows, which the board reproduces bit for bit, have a cosine similarity of 0.9900 on average, 0.9659 at the 1st percentile and 0.9235 at the minimum. A control that runs the drafter's own code on the same 4-bit weights gives 0.999999.
+- **Output rows** (offline, on a CPU, after the board run): over all 21,705 rows of the 1,447 recorded rounds, the unquantized drafter's rows against the W4G128 reference rows, which the board reproduces bit for bit, have a cosine similarity of 0.9900 on average, 0.9659 at the 1st percentile and 0.9235 at the minimum. A control that runs the drafter's own code on the same 4-bit weights gives 0.999999.
 
 ---
 
