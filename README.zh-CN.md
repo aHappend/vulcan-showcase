@@ -4,28 +4,41 @@
     <img src="brand/logo.svg" width="440" alt="Vulcan">
   </picture>
   <h1>Vulcan 硅片成果总览（Vulcan Silicon Showcase）</h1>
-  <p><strong>全壳物理上板 FPGA 芯片舰队（Intel Arria 10 GX PCIe Gen3x8 + DDR4 真机闭环）与可复用基础 RTL IP 目录</strong></p>
+  <p>由 Vulcan 构建的大模型加速器、FPGA 芯片设计与 RTL IP</p>
   <p>
-    <img src="https://img.shields.io/badge/3.0_真机硅片签核-19_颗全壳芯片-0f766e?style=flat-square" alt="Verified">
-    <img src="https://img.shields.io/badge/目标器件-Intel_Arria_10_GX_(10AX115N3F40E2SG)-0f766e?style=flat-square" alt="FPGA">
-    <img src="https://img.shields.io/badge/全壳时序签核-四温度角_100_MHz%2B_闭合-1d4ed8?style=flat-square" alt="STA">
-    <img src="https://img.shields.io/badge/可复用基础_IP-12_款独立硬件核-334155?style=flat-square" alt="IPs">
-    <img src="https://img.shields.io/badge/开源协议-MIT-64748b?style=flat-square" alt="License">
+    <img src="https://img.shields.io/badge/FPGA-Intel_Arria_10_GX-0f766e?style=flat-square" alt="FPGA: Intel Arria 10 GX">
+    <img src="https://img.shields.io/badge/开源协议-MIT-64748b?style=flat-square" alt="开源协议：MIT">
   </p>
-  <p>
-    <a href="https://github.com/aHappend/vulcan-showcase"><strong>Vulcan 总览</strong></a> · <a href="https://github.com/aHappend/anvil-q">Anvil-Q (LLM)</a> · <a href="https://github.com/aHappend/anvil-e">Anvil-E (编码器)</a> · <a href="https://github.com/aHappend/anvil-en">Anvil-EN (Gemma)</a> · <a href="https://github.com/aHappend/anvil-d">Anvil-D (MLA/MoE)</a> · <a href="https://github.com/aHappend/anvil-qn">Anvil-QN (Qwen3)</a> · <a href="https://github.com/aHappend/bellows-l">Bellows-L</a> · <a href="https://github.com/aHappend/bellows-n">Bellows-N</a> · <a href="https://github.com/aHappend/billet-f">Billet-F</a> · <a href="https://github.com/aHappend/billet-t">Billet-T</a> · <a href="https://github.com/aHappend/crucible-g">Crucible-G</a> · <a href="https://github.com/aHappend/furnace-x">Furnace-X</a> · <a href="https://github.com/aHappend/hammer-v">Hammer-V</a> · <a href="https://github.com/aHappend/rivet-a">Rivet-A</a> · <a href="https://github.com/aHappend/rivet-h">Rivet-H</a> · <a href="https://github.com/aHappend/swage-s">Swage-S</a> · <a href="https://github.com/aHappend/sable">SABLE</a> · <a href="README.md"><strong>English</strong></a>
-  </p>
+  <p><a href="README.md">English</a> · <strong>简体中文</strong></p>
 </div>
 
 ---
 
-**Vulcan Silicon Showcase** 是由 **Vulcan** 自主硬件工程引擎锻造的各芯片家族与独立基础 RTL IP 核的中央公开目录。核心引擎仓库保持私有，下方所有公开芯片包均完整提供可综合 SystemVerilog RTL 源码、自检验证平台、四角静态时序签核凭证、PCIe Gen3x8 + DDR4-2133 物理板卡上板实测记录、同口径 CPU/GPU 基准对比及完整工程签核报告（`REPORT.pdf`）。
+Vulcan 是一个私有、闭源的 AI 硬件设计引擎，本仓库是它的公开展示页。内容来自两代 Vulcan，另附一组独立 RTL IP 核：
 
-## 1. Vulcan 3.0 全壳物理上板芯片舰队（共 19 颗真机签核芯片）
+- **1. 板上运行的大模型：** 3 个大模型加速器，由 Vulcan 7 构建，2026 年 12 月发布（计算时钟 200 MHz）。
+- **2. 芯片舰队：** 19 颗芯片，由 Vulcan 3.0 构建，2026 年 11 月发布（时序目标 100 MHz）。
+- **3. RTL IP：** 12 个独立 RTL 核。
 
-下表全部芯片均已在完整 PCIe Gen3x8 + DDR4-2133 平台外壳（`10AX115N3F40E2SG`，全片 95 个活动时钟域闭合）内通过 **Quartus Prime 17.1 四温度电压角布局布线后静态时序签核** 与 **物理板卡硬件在环（`board_hil`）逐字节实测**：
+大模型加速器与芯片舰队使用同一型号的 FPGA 器件：Intel Arria 10 GX `10AX115N3F40E2SG`。
 
-| 芯片代号 | 所属家族仓库 | 微架构与数据通路范围 | 核心最高主频（`100 MHz` 目标） | 含外壳整芯片资源占用 | 物理板卡 HIL | 工程报告 |
+## 1. 板上运行的大模型
+
+权重为 4 位（W4G128），从板载 DDR4 流式读入。板上输出与同一量化模型的软件参考逐一比对。哪些部分在 FPGA 上运行、哪些在主机上运行，见各演示页面。
+
+| 演示 | 在 FPGA 上运行 | 上板验证 | 器件速率¹ |
+| :--- | :--- | :--- | :--- |
+| [Qwen3-0.6B 板上对话](demos/qwen3-0.6b-board-chat/README.zh-CN.md) | Qwen3-0.6B 解码器，全部 28 层 | 测试套件逐位一致，验证到上下文 1,004（设计上限 1,024）。演示：10 个问题，1,753 个 token 全部一致。 | 上下文 32 时 89.9 tok/s（达到 DDR4 带宽上限的 84.9%） |
+| [Gemma-4-E4B 板上对话](demos/gemma4-e4b-board-chat/README.zh-CN.md) | Gemma-4-E4B 文本解码器，全部 42 层 | 测试套件逐位一致，单条提示词验证到上下文 4,024，多轮对话验证到 1,988（设计上限 4,096）。演示：10 个问题，2,670 个 token 全部一致。 | 上下文 32 时 11.6 tok/s（达到 DDR4 带宽上限的 84.0%） |
+| [Qwen3-4B 推测解码草稿模型](demos/speculative-drafter-board/README.zh-CN.md) | Qwen3-4B 的块草稿模型，全部 5 层，每块 16 个 token | 记录下来的全部 1,447 轮草稿在 23 次运行中逐一重放（共 33,281 轮），上下文 38 至 1,821，每一行输出都逐位一致。故意损坏的权重镜像均被检出。 | 上下文 38–45 时每秒 11.58 轮草稿 |
+
+¹ 由设计自带的周期计数器在 200 MHz 计算时钟下测得。两个对话演示中，实验室主机端看到的对话速度更低，各自页面同时给出两者。
+
+## 2. 芯片舰队
+
+下表全部芯片均已在完整 PCIe Gen3x8 + DDR4-2133 平台外壳（`10AX115N3F40E2SG`，全片 95 个活动时钟域闭合）内通过 **Quartus Prime 17.1 四温度电压角布局布线后静态时序签核** 与 **物理板卡硬件在环逐字节实测**。下方所有公开芯片包均完整提供可综合 SystemVerilog RTL 源码、自检验证平台、四角静态时序签核凭证、PCIe Gen3x8 + DDR4-2133 物理板卡上板实测记录、同口径 CPU/GPU 基准对比及完整工程签核报告（`REPORT.pdf`）。
+
+| 芯片 | 家族 | 微架构与数据通路 | 核心最高主频（100 MHz 目标） | 含外壳整芯片资源占用 | 板卡 HIL | 报告 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | [**`ANVIL-Q1-HT`**](https://github.com/aHappend/anvil-q/blob/main/chips/anvil-q1-ht/README.zh-CN.md) | [`anvil-q`](https://github.com/aHappend/anvil-q) | 完整 24 层 Qwen2.5-0.5B-Instruct-AWQ（896 维、14:2 GQA、151,936 词表、458.3 MB 真实权重）全网 W4A16 推理加速芯片 · 64-MAC 并行内积阵列、512-bit DDR4 跨时钟域突发与 36/36 轮真机逐字节一致通过 | **`104.85 MHz`**（`+0.463 ns`） | `126,613 (30 %)` ALMs · `87` DSP · `1,799` M20K | **实测通过** | [**实测凭证**](https://github.com/aHappend/anvil-q/tree/main/chips/anvil-q1-ht/evidence) |
 | [**`BELLOWS-L1`**](https://github.com/aHappend/bellows-l/blob/main/chips/bellows-l1/README.zh-CN.md) | [`bellows-l`](https://github.com/aHappend/bellows-l) | 流式 LZ4 块解压引擎 · 64 KiB 环形历史窗口 SRAM、重叠游程高速复制状态机与 DDR4 突发 DMA | **`133.71 MHz`**（`+2.521 ns`） | `43,213 (10 %)` ALMs · `1` DSP · `235` M20K | **实测通过** | [**PDF**](https://github.com/aHappend/bellows-l/blob/main/chips/bellows-l1/REPORT.pdf) |
@@ -47,19 +60,13 @@
 | [**`RIVET-H2`**](https://github.com/aHappend/rivet-h/blob/main/chips/rivet-h2/README.zh-CN.md) | [`rivet-h`](https://github.com/aHappend/rivet-h) | 流式 RFC 2104 HMAC-SHA-256 多上下文消息认证码芯片（Gen-2） · 内外密钥异或流水线、上下文保存恢复与 DDR4 DMA | **`121.36 MHz`**（`+1.760 ns`） | `46,520 (11 %)` ALMs · `1` DSP · `199` M20K | **实测通过** | [**PDF**](https://github.com/aHappend/rivet-h/blob/main/chips/rivet-h2/REPORT.pdf) |
 | [**`SWAGE-S1`**](https://github.com/aHappend/swage-s/blob/main/chips/swage-s1/README.zh-CN.md) | [`swage-s`](https://github.com/aHappend/swage-s) | 流式二维双线性图像缩放 ISP 芯片 · Q8.8 亚像素相位发生器、双行 SRAM 行缓冲、DSP 插值阵列与 DDR4 DMA | **`126.09 MHz`**（`+2.069 ns`） | `45,375 (11 %)` ALMs · `8` DSP · `211` M20K | **实测通过** | [**PDF**](https://github.com/aHappend/swage-s/blob/main/chips/swage-s1/REPORT.pdf) |
 
-> **在研极限高并行批次（`512 MACs` 与原生 `266.67 MHz ddr_clk`）：** 新一代 **Anvil** 大模型/混合专家/编码器芯片群（`ANVIL-Q1-HT2`、`ANVIL-Q2-HT`、`ANVIL-QN1-HT`、`ANVIL-QN4-HT`、`ANVIL-D1-HT`、`ANVIL-DSPARK1-HT/HT2`、`ANVIL-E1-HT/HT2`、`ANVIL-E2-HT`、`ANVIL-EN1-HT`、`ANVIL-SE1-HT/HT2` [35B MoE]、`ANVIL-SE2-HT/HT2` [26B MoE]）以及直启 Linux 6.6 的 RISC-V 计算机芯片（`HAMMER-S1`、`HAMMER-V5.1`）正依托 `512-MAC` 阵列、8 笔在途 `64-beat` DDR4 连续突发（`12.5–15.0 GB/s`）与 `T=32..64` Prefill 权重复用分块全速推进。
+**家族仓库：** <a href="https://github.com/aHappend/anvil-q">Anvil-Q (LLM)</a> · <a href="https://github.com/aHappend/anvil-e">Anvil-E (编码器)</a> · <a href="https://github.com/aHappend/anvil-en">Anvil-EN (Gemma)</a> · <a href="https://github.com/aHappend/anvil-d">Anvil-D (MLA/MoE)</a> · <a href="https://github.com/aHappend/anvil-qn">Anvil-QN (Qwen3)</a> · <a href="https://github.com/aHappend/bellows-l">Bellows-L</a> · <a href="https://github.com/aHappend/bellows-n">Bellows-N</a> · <a href="https://github.com/aHappend/billet-f">Billet-F</a> · <a href="https://github.com/aHappend/billet-t">Billet-T</a> · <a href="https://github.com/aHappend/crucible-g">Crucible-G</a> · <a href="https://github.com/aHappend/furnace-x">Furnace-X</a> · <a href="https://github.com/aHappend/hammer-v">Hammer-V</a> · <a href="https://github.com/aHappend/rivet-a">Rivet-A</a> · <a href="https://github.com/aHappend/rivet-h">Rivet-H</a> · <a href="https://github.com/aHappend/swage-s">Swage-S</a> · <a href="https://github.com/aHappend/sable">SABLE</a>
 
-## 实时演示：大模型在板上运行
+## 3. RTL IP
 
-[**Qwen3-0.6B 板上对话**](demos/qwen3-0.6b-board-chat/README.zh-CN.md)：由 Vulcan 构建的 Qwen3-0.6B（W4G128，全部 28 层）解码器，在 Arria 10 板卡上实时回答十个问题，每个 token 都由 FPGA 生成；演示中的 1,753 个 token 全部与软件参考一致。交付的加速器与参考结果逐位一致，器件解码速度 **89.9 tok/s**（达到板卡 DDR4 带宽的 84.9%）。
+其中 10 个核位于 [`projects/`](projects/)；另外 2 个链接到各自的独立仓库。
 
-[**Gemma-4-E4B 板上对话**](demos/gemma4-e4b-board-chat/README.zh-CN.md)：由 Vulcan 构建的 Gemma-4-E4B（W4G128，全部 42 层，4,096 上下文）解码器，在同一块板卡上实时回答十个问题，每个 token 都由 FPGA 生成；演示中的 2,670 个 token 全部与软件参考一致。交付的加速器与参考结果逐位一致，器件解码速度 **11.6 tok/s**（达到板卡 DDR4 带宽的 84.0%）。
-
-[**Qwen3-4B 推测解码草稿模型**](demos/speculative-drafter-board/README.zh-CN.md)：由 Vulcan 构建的 Qwen3-4B 块草稿模型（W4G128，全部 5 层，每块 16 个 token），运行在同一块板卡上。记录下来的全部 1,447 轮草稿在 23 次运行中逐一重放（共 33,281 轮），每一行输出都与 W4G128 软件参考逐位一致，故意损坏的权重镜像均被检出。用板卡的 4 位权重离线测得每轮产出 **3.2648** 个 token，未量化时为 3.2744（没有可测损失）；短上下文下器件速率为每秒 **11.58 轮**草稿。
-
-## 2. 可复用基础 RTL IP 核目录（`projects/` 与独立仓库）
-
-| IP 核名称 | 微架构特性 | 验证覆盖摘要 |
+| IP 核 | 特性 | 验证 |
 | :--- | :--- | :--- |
 | [**Ready/valid 同步 FIFO**](projects/ready-valid-fifo/) | 参数化深度缓冲、反压控制与同时读写吞吐 | 13 组配置 · 39 轮随机种子 · 82,645 周期 |
 | [**多通道描述符 DMA**](projects/multichannel-dma/) | 队列化描述符、轮询仲裁与 32 位突发搬运 | 7 个 RTL 模块 · 9 组配置 · Yosys 综合通过 |

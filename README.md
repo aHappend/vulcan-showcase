@@ -4,28 +4,41 @@
     <img src="brand/logo.svg" width="440" alt="Vulcan">
   </picture>
   <h1>Vulcan Silicon Showcase</h1>
-  <p><strong>Full-Shell FPGA Silicon Fleet (Intel Arria 10 GX PCIe Gen3x8 + DDR4 HIL) &amp; Reusable RTL IP Catalog</strong></p>
+  <p>LLM accelerators, FPGA chip designs and RTL IP built with Vulcan</p>
   <p>
-    <img src="https://img.shields.io/badge/3.0_Silicon_Verified-19_Full--Shell_Chips-0f766e?style=flat-square" alt="Verified">
-    <img src="https://img.shields.io/badge/Target_FPGA-Intel_Arria_10_GX_(10AX115N3F40E2SG)-0f766e?style=flat-square" alt="FPGA">
-    <img src="https://img.shields.io/badge/Full--Shell_STA-4--Corner_100_MHz%2B_Closed-1d4ed8?style=flat-square" alt="STA">
-    <img src="https://img.shields.io/badge/Reusable_RTL_IPs-12_Standalone_Cores-334155?style=flat-square" alt="IPs">
-    <img src="https://img.shields.io/badge/License-MIT-64748b?style=flat-square" alt="License">
+    <img src="https://img.shields.io/badge/FPGA-Intel_Arria_10_GX-0f766e?style=flat-square" alt="FPGA: Intel Arria 10 GX">
+    <img src="https://img.shields.io/badge/License-MIT-64748b?style=flat-square" alt="License: MIT">
   </p>
-  <p>
-    <a href="https://github.com/aHappend/vulcan-showcase"><strong>Vulcan Showcase</strong></a> · <a href="https://github.com/aHappend/anvil-q">Anvil-Q (LLM)</a> · <a href="https://github.com/aHappend/anvil-e">Anvil-E (Embed)</a> · <a href="https://github.com/aHappend/anvil-en">Anvil-EN (Gemma)</a> · <a href="https://github.com/aHappend/anvil-d">Anvil-D (MLA/MoE)</a> · <a href="https://github.com/aHappend/anvil-qn">Anvil-QN (Qwen3)</a> · <a href="https://github.com/aHappend/bellows-l">Bellows-L</a> · <a href="https://github.com/aHappend/bellows-n">Bellows-N</a> · <a href="https://github.com/aHappend/billet-f">Billet-F</a> · <a href="https://github.com/aHappend/billet-t">Billet-T</a> · <a href="https://github.com/aHappend/crucible-g">Crucible-G</a> · <a href="https://github.com/aHappend/furnace-x">Furnace-X</a> · <a href="https://github.com/aHappend/hammer-v">Hammer-V</a> · <a href="https://github.com/aHappend/rivet-a">Rivet-A</a> · <a href="https://github.com/aHappend/rivet-h">Rivet-H</a> · <a href="https://github.com/aHappend/swage-s">Swage-S</a> · <a href="https://github.com/aHappend/sable">SABLE</a> · <a href="README.zh-CN.md"><strong>简体中文</strong></a>
-  </p>
+  <p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
 </div>
 
 ---
 
-**Vulcan Silicon Showcase** is the central public catalog for chip families and standalone RTL IP cores engineered with **Vulcan**. While the Vulcan engine repository remains private, every public chip package linked below provides open synthesizable SystemVerilog RTL, self-checking verification harnesses, 4-corner post-fit static timing receipts, physical PCIe Gen3x8 + DDR4-2133 board execution receipts, matched CPU/GPU benchmarks, and full engineering reports (`REPORT.pdf`).
+Vulcan is a private, closed-source AI hardware-design engine. This repository is its public showcase. It covers two Vulcan generations and a set of standalone RTL IP cores:
 
-## 1. Vulcan 3.0 Physical Silicon Fleet (19 Full-Shell Signoff Chips)
+- **1. LLMs on the board:** three LLM accelerators, built with Vulcan 7 and published in December 2026 (200 MHz compute clock).
+- **2. Chip fleet:** 19 chips, built with Vulcan 3.0 and published in November 2026 (100 MHz timing target).
+- **3. RTL IP:** 12 standalone RTL cores.
 
-Every chip listed below completed **4-corner Quartus Prime 17.1 Post-Fit STA** inside the full PCIe Gen3x8 + DDR4-2133 platform shell (`10AX115N3F40E2SG`, all 95 active clocks closed) and **physical board hardware-in-the-loop (`board_hil`)** bit-exact execution:
+The LLM accelerators and the chip fleet use the same FPGA device, Intel Arria 10 GX `10AX115N3F40E2SG`.
 
-| Chip | Family Repo | Architecture & Datapath Scope | Core `Fmax` (`100 MHz` Target) | Whole-Shell Utilization | Board HIL | Report |
+## 1. LLMs on the board
+
+The weights are 4-bit (W4G128) and stream from the board's DDR4. Board outputs are checked against a software reference of the same quantized model. Each demo page states which parts run on the FPGA and which on the host.
+
+| Demo | Runs on the FPGA | Verified on the board | Device rate¹ |
+| :--- | :--- | :--- | :--- |
+| [Qwen3-0.6B board chat](demos/qwen3-0.6b-board-chat/) | Qwen3-0.6B decoder, all 28 layers | Bit-exact on the test suite up to context 1,004 (designed for 1,024). Demo: 10 questions, all 1,753 tokens matched. | 89.9 tok/s at context 32 (84.9 % of the DDR4 bandwidth bound) |
+| [Gemma-4-E4B board chat](demos/gemma4-e4b-board-chat/) | Gemma-4-E4B text decoder, all 42 layers | Bit-exact on the test suite up to context 4,024 for single prompts and 1,988 in multi-turn conversations (designed for 4,096). Demo: 10 questions, all 2,670 tokens matched. | 11.6 tok/s at context 32 (84.0 % of the DDR4 bandwidth bound) |
+| [Qwen3-4B speculative-decoding drafter](demos/speculative-drafter-board/) | Block drafter for Qwen3-4B, all 5 layers, 16-token blocks | All 1,447 recorded draft rounds replayed in each of 23 runs (33,281 rounds) at contexts 38 to 1,821; every output row bit-exact. Deliberately corrupted weight images were detected. | 11.58 draft rounds/s at context 38–45 |
+
+¹ Measured by the design's own cycle counter at the 200 MHz compute clock. For the two chat demos, the chat rate seen by the lab host is lower; their pages give both.
+
+## 2. Chip fleet
+
+Every chip listed below completed **4-corner Quartus Prime 17.1 post-fit STA** inside the full PCIe Gen3x8 + DDR4-2133 platform shell (`10AX115N3F40E2SG`, all 95 active clocks closed) and **physical board hardware-in-the-loop** bit-exact execution. Every public chip package linked below provides open synthesizable SystemVerilog RTL, self-checking verification harnesses, 4-corner post-fit static timing receipts, physical PCIe Gen3x8 + DDR4-2133 board execution receipts, matched CPU/GPU benchmarks, and full engineering reports (`REPORT.pdf`).
+
+| Chip | Family | Architecture and datapath | Core Fmax (100 MHz target) | Whole-shell utilization | Board HIL | Report |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | [**`ANVIL-Q1-HT`**](https://github.com/aHappend/anvil-q/tree/main/chips/anvil-q1-ht) | [`anvil-q`](https://github.com/aHappend/anvil-q) | Full 24-layer Qwen2.5-0.5B-Instruct-AWQ (896d, 14:2 GQA, 151,936 vocab, 458.3 MB real weights) W4A16 inference accelerator · 64-MAC parallel dot-product array, 512-bit DDR4 burst CDC & 36/36 deterministic physical runs | **`104.85 MHz`** (`+0.463 ns`) | `126,613 (30 %)` ALMs · `87` DSP · `1,799` M20K | **PASSED** | [**Receipts**](https://github.com/aHappend/anvil-q/tree/main/chips/anvil-q1-ht/evidence) |
 | [**`BELLOWS-L1`**](https://github.com/aHappend/bellows-l/tree/main/chips/bellows-l1) | [`bellows-l`](https://github.com/aHappend/bellows-l) | Streaming LZ4 block decompressor · 64 KiB circular history SRAM, overlap RLE copy FSM & DDR4 burst DMA | **`133.71 MHz`** (`+2.521 ns`) | `43,213 (10 %)` ALMs · `1` DSP · `235` M20K | **PASSED** | [**PDF**](https://github.com/aHappend/bellows-l/blob/main/chips/bellows-l1/REPORT.pdf) |
@@ -47,19 +60,13 @@ Every chip listed below completed **4-corner Quartus Prime 17.1 Post-Fit STA** i
 | [**`RIVET-H2`**](https://github.com/aHappend/rivet-h/tree/main/chips/rivet-h2) | [`rivet-h`](https://github.com/aHappend/rivet-h) | Streaming RFC 2104 HMAC-SHA-256 & multi-context message authenticator · Inner/outer key pad pipeline, context save/restore & DDR4 DMA | **`121.36 MHz`** (`+1.760 ns`) | `46,520 (11 %)` ALMs · `1` DSP · `199` M20K | **PASSED** | [**PDF**](https://github.com/aHappend/rivet-h/blob/main/chips/rivet-h2/REPORT.pdf) |
 | [**`SWAGE-S1`**](https://github.com/aHappend/swage-s/tree/main/chips/swage-s1) | [`swage-s`](https://github.com/aHappend/swage-s) | Streaming 2D bilinear image scaler · Q8.8 sub-pixel phase generator, dual-row SRAM line buffer, DSP interpolator & DDR4 DMA | **`126.09 MHz`** (`+2.069 ns`) | `45,375 (11 %)` ALMs · `8` DSP · `211` M20K | **PASSED** | [**PDF**](https://github.com/aHappend/swage-s/blob/main/chips/swage-s1/REPORT.pdf) |
 
-> **Active Extreme-Parallelism Wave (`512 MACs` & Native `266.67 MHz ddr_clk`):** Next-generation **Anvil** LLM/MoE/Encoder chips (`ANVIL-Q1-HT2`, `ANVIL-Q2-HT`, `ANVIL-QN1-HT`, `ANVIL-QN4-HT`, `ANVIL-D1-HT`, `ANVIL-DSPARK1-HT/HT2`, `ANVIL-E1-HT/HT2`, `ANVIL-E2-HT`, `ANVIL-EN1-HT`, `ANVIL-SE1-HT/HT2` [35B MoE], `ANVIL-SE2-HT/HT2` [26B MoE]) and RISC-V Linux systems (`HAMMER-S1`, `HAMMER-V5.1`) are actively advancing with `512-MAC` arrays, 8-burst `64-beat` DDR4 streaming (`12.5–15.0 GB/s`), and `T=32..64` Prefill Weight-Reuse Tiling.
+**Family repositories:** <a href="https://github.com/aHappend/anvil-q">Anvil-Q (LLM)</a> · <a href="https://github.com/aHappend/anvil-e">Anvil-E (Embed)</a> · <a href="https://github.com/aHappend/anvil-en">Anvil-EN (Gemma)</a> · <a href="https://github.com/aHappend/anvil-d">Anvil-D (MLA/MoE)</a> · <a href="https://github.com/aHappend/anvil-qn">Anvil-QN (Qwen3)</a> · <a href="https://github.com/aHappend/bellows-l">Bellows-L</a> · <a href="https://github.com/aHappend/bellows-n">Bellows-N</a> · <a href="https://github.com/aHappend/billet-f">Billet-F</a> · <a href="https://github.com/aHappend/billet-t">Billet-T</a> · <a href="https://github.com/aHappend/crucible-g">Crucible-G</a> · <a href="https://github.com/aHappend/furnace-x">Furnace-X</a> · <a href="https://github.com/aHappend/hammer-v">Hammer-V</a> · <a href="https://github.com/aHappend/rivet-a">Rivet-A</a> · <a href="https://github.com/aHappend/rivet-h">Rivet-H</a> · <a href="https://github.com/aHappend/swage-s">Swage-S</a> · <a href="https://github.com/aHappend/sable">SABLE</a>
 
-## Live Demos: LLMs on the Board
+## 3. RTL IP
 
-[**Qwen3-0.6B board chat**](demos/qwen3-0.6b-board-chat/): a Vulcan-built Qwen3-0.6B (W4G128, all 28 layers) decoder answering ten questions live on the Arria 10 board, with every token generated by the FPGA; in the demo runs all 1,753 tokens matched the software reference. The delivered accelerator is bit-exact against the reference and decodes at **89.9 tok/s** device rate (84.9 % of the board's DDR4 bandwidth).
+Ten cores are in [`projects/`](projects/); the other two link to their own repositories.
 
-[**Gemma-4-E4B board chat**](demos/gemma4-e4b-board-chat/): a Vulcan-built Gemma-4-E4B (W4G128, all 42 layers, 4,096-token context) decoder answering ten questions live on the same board, with every token generated by the FPGA; in the demo runs all 2,670 tokens matched the software reference. The delivered accelerator is bit-exact against the reference and decodes at **11.6 tok/s** device rate (84.0 % of the board's DDR4 bandwidth).
-
-[**Qwen3-4B speculative-decoding drafter**](demos/speculative-drafter-board/): a Vulcan-built block drafter for Qwen3-4B (W4G128, all 5 layers, 16-token blocks) on the same board. All 1,447 recorded draft rounds were replayed in each of 23 runs (33,281 rounds), and every output row matched the W4G128 software reference bit for bit; deliberately corrupted weight images were caught. Measured offline with the board's 4-bit weights, the drafter yields **3.2648** tokens per round against 3.2744 unquantized (no measurable loss); the device rate is **11.58 draft rounds/s** at short context.
-
-## 2. Reusable Foundational RTL IP Gallery (`projects/` & Standalone Cores)
-
-| IP Core | Architectural Highlights | Verification Summary |
+| IP core | Highlights | Verification |
 | :--- | :--- | :--- |
 | [**Ready/valid FIFO**](projects/ready-valid-fifo/) | Parameterized depth buffering, backpressure & simultaneous enqueue/dequeue | 13 configs · 39 seeded runs · 82,645 cycles |
 | [**Multi-channel DMA**](projects/multichannel-dma/) | Queued descriptors, round-robin arbitration & buffered 32-bit transfers | 7 RTL modules · 9 configs · Yosys clean |
