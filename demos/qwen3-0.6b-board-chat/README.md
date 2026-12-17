@@ -24,7 +24,7 @@ Results of the full verification suite, run on the board:
 - **Decode speed (device rate¹):** **89.9 / 80.7 / 72.3 / 62.1 tok/s** at context 32 / 256 / 512 / 900; prefill 100.8 tok/s on a 608-token prompt.
 - **Memory bandwidth:** 28.98 GB/s, **84.9 %** of the board's 34.13 GB/s memory bound.
 - **Stability:** 12,765 tokens generated token-exact in one continuous run on the board, with no reprogramming, reset or resume in between.
-- **Interactive chat program:** a 7-turn conversation that carries its full history up to 1,004 of the 1,024 context tokens, token-exact, and says so when the context limit is reached.
+- **Interactive chat program:** a 7-turn conversation that carries its full history up to 1,004 context tokens, token-exact, and says so when the context limit is reached.
 
 ## Demo runs: every token matched the software reference
 
