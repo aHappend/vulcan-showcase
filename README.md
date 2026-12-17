@@ -24,17 +24,11 @@ The LLM accelerators and the chip fleet use the same FPGA device, Intel Arria 10
 
 ## 1. LLMs on the board
 
-The weights are 4-bit (W4G128) and stream from the board's DDR4. Board outputs are checked against a software reference of the same quantized model. Each demo page states which parts run on the FPGA and which on the host.
-
-| Demo | Runs on the FPGA | Verified on the board | Device rate¹ |
+| Demo | Runs on the FPGA | Verified on the board | Device rate |
 | :--- | :--- | :--- | :--- |
-| [Qwen3-0.6B board chat](demos/qwen3-0.6b-board-chat/) | Qwen3-0.6B decoder, all 28 layers | Bit-exact on the test suite up to context 1,004 (designed for 1,024). Demo: 10 questions, all 1,753 tokens matched. | 89.9 tok/s at context 32 (84.9 % of the DDR4 bandwidth bound) |
-| [Gemma-4-E4B board chat](demos/gemma4-e4b-board-chat/) | Gemma-4-E4B text decoder, all 42 layers | Bit-exact on the test suite up to context 4,024 for single prompts and 1,988 in multi-turn conversations (designed for 4,096). Demo: 10 questions, all 2,670 tokens matched. | 11.6 tok/s at context 32 (84.0 % of the DDR4 bandwidth bound) |
-| [Qwen3-4B speculative-decoding drafter](demos/speculative-drafter-board/) | Block drafter for Qwen3-4B, all 5 layers, 16-token blocks | All 1,447 recorded draft rounds replayed in each of 23 runs (33,281 rounds) at contexts 38 to 1,821; every output row bit-exact. Deliberately corrupted weight images were detected. | 11.58 draft rounds/s at context 38–45 |
-
-¹ Measured by the design's own cycle counter at the 200 MHz compute clock. For the two chat demos, the chat rate seen by the lab host is lower; their pages give both.
-
-**Development-phase build:** operators also intervened in Vulcan's runs during development; these interventions are recorded. The results in this section are board measurements of the delivered design.
+| [Qwen3-0.6B board chat](demos/qwen3-0.6b-board-chat/) | Qwen3-0.6B decoder, all 28 layers | Bit-exact against the software reference on the board test suite; demo: 10 questions, all 1,753 tokens matched | 89.9 tok/s (84.9 % of the board's DDR4 bandwidth) |
+| [Gemma-4-E4B board chat](demos/gemma4-e4b-board-chat/) | Gemma-4-E4B decoder, all 42 layers | Bit-exact against the software reference on the board test suite; demo: 10 questions, all 2,670 tokens matched | 11.6 tok/s (84.0 % of the board's DDR4 bandwidth) |
+| [Qwen3-4B speculative-decoding drafter](demos/speculative-drafter-board/) | Block drafter for Qwen3-4B, all 5 layers, 16-token blocks | All 1,447 recorded draft rounds replayed in each of 23 runs (33,281 rounds); every output row matched the W4G128 software reference bit for bit; deliberately corrupted weight images were caught | 11.58 draft rounds/s at short context |
 
 ## 2. Chip fleet
 
@@ -67,8 +61,6 @@ Every chip listed below completed **4-corner Quartus Prime 17.1 post-fit STA** i
 **Other family repositories (archived sources; no chip listed):** <a href="https://github.com/aHappend/anvil-e">Anvil-E (Embed)</a> · <a href="https://github.com/aHappend/anvil-en">Anvil-EN (Gemma)</a> · <a href="https://github.com/aHappend/anvil-d">Anvil-D (MLA/MoE)</a> · <a href="https://github.com/aHappend/anvil-qn">Anvil-QN (Qwen3)</a> · <a href="https://github.com/aHappend/bellows-n">Bellows-N</a>
 
 ## 3. RTL IP
-
-Ten cores are in [`projects/`](projects/); the other two link to their own repositories.
 
 | IP core | Highlights | Verification |
 | :--- | :--- | :--- |

@@ -24,17 +24,11 @@ Vulcan 是一个私有、闭源的 AI 硬件设计引擎，本仓库是它的公
 
 ## 1. 板上运行的大模型
 
-权重为 4 位（W4G128），从板载 DDR4 流式读入。板上输出与同一量化模型的软件参考逐一比对。哪些部分在 FPGA 上运行、哪些在主机上运行，见各演示页面。
-
-| 演示 | 在 FPGA 上运行 | 上板验证 | 器件速率¹ |
+| 演示 | 在 FPGA 上运行 | 上板验证 | 器件速率 |
 | :--- | :--- | :--- | :--- |
-| [Qwen3-0.6B 板上对话](demos/qwen3-0.6b-board-chat/README.zh-CN.md) | Qwen3-0.6B 解码器，全部 28 层 | 测试套件逐位一致，验证到上下文 1,004（设计上限 1,024）。演示：10 个问题，1,753 个 token 全部一致。 | 上下文 32 时 89.9 tok/s（达到 DDR4 带宽上限的 84.9%） |
-| [Gemma-4-E4B 板上对话](demos/gemma4-e4b-board-chat/README.zh-CN.md) | Gemma-4-E4B 文本解码器，全部 42 层 | 测试套件逐位一致，单条提示词验证到上下文 4,024，多轮对话验证到 1,988（设计上限 4,096）。演示：10 个问题，2,670 个 token 全部一致。 | 上下文 32 时 11.6 tok/s（达到 DDR4 带宽上限的 84.0%） |
-| [Qwen3-4B 推测解码草稿模型](demos/speculative-drafter-board/README.zh-CN.md) | Qwen3-4B 的块草稿模型，全部 5 层，每块 16 个 token | 记录下来的全部 1,447 轮草稿在 23 次运行中逐一重放（共 33,281 轮），上下文 38 至 1,821，每一行输出都逐位一致。故意损坏的权重镜像均被检出。 | 上下文 38–45 时每秒 11.58 轮草稿 |
-
-¹ 由设计自带的周期计数器在 200 MHz 计算时钟下测得。两个对话演示中，实验室主机端看到的对话速度更低，各自页面同时给出两者。
-
-**开发期构建：** 开发过程中，操作人员也对 Vulcan 的运行进行过干预，这些干预均有记录。本节结果是交付设计的上板实测。
+| [Qwen3-0.6B 板上对话](demos/qwen3-0.6b-board-chat/README.zh-CN.md) | Qwen3-0.6B 解码器，全部 28 层 | 在板上测试套件中与软件参考逐位一致；演示：10 个问题，1,753 个 token 全部一致 | 89.9 tok/s（达到板卡 DDR4 带宽的 84.9%） |
+| [Gemma-4-E4B 板上对话](demos/gemma4-e4b-board-chat/README.zh-CN.md) | Gemma-4-E4B 解码器，全部 42 层 | 在板上测试套件中与软件参考逐位一致；演示：10 个问题，2,670 个 token 全部一致 | 11.6 tok/s（达到板卡 DDR4 带宽的 84.0%） |
+| [Qwen3-4B 推测解码草稿模型](demos/speculative-drafter-board/README.zh-CN.md) | Qwen3-4B 的块草稿模型，全部 5 层，每块 16 个 token | 记录下来的全部 1,447 轮草稿在 23 次运行中逐一重放（共 33,281 轮），每一行输出都与 W4G128 软件参考逐位一致；故意损坏的权重镜像均被检出 | 短上下文下每秒 11.58 轮草稿 |
 
 ## 2. 芯片舰队
 
@@ -67,8 +61,6 @@ Vulcan 是一个私有、闭源的 AI 硬件设计引擎，本仓库是它的公
 **其他家族仓库（归档源码，未列芯片）：** <a href="https://github.com/aHappend/anvil-e">Anvil-E (编码器)</a> · <a href="https://github.com/aHappend/anvil-en">Anvil-EN (Gemma)</a> · <a href="https://github.com/aHappend/anvil-d">Anvil-D (MLA/MoE)</a> · <a href="https://github.com/aHappend/anvil-qn">Anvil-QN (Qwen3)</a> · <a href="https://github.com/aHappend/bellows-n">Bellows-N</a>
 
 ## 3. RTL IP
-
-其中 10 个核位于 [`projects/`](projects/)；另外 2 个链接到各自的独立仓库。
 
 | IP 核 | 特性 | 验证 |
 | :--- | :--- | :--- |

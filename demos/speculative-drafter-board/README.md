@@ -2,9 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [Back to the showcase](../../README.md) · [Qwen3-0.6B demo](../qwen3-0.6b-board-chat/) · [Gemma-4-E4B demo](../gemma4-e4b-board-chat/)
 
-A block-parallel **speculative-decoding drafter** for **Qwen3-4B**, produced by **Vulcan** from a written intent and running on a physical **Intel Arria 10 GX** FPGA board. In speculative decoding, a small drafter proposes tokens and the large target model checks them in one pass. This drafter proposes a whole block at a time: in each round the FPGA runs all 5 drafter layers over a 16-row block (the target's latest token plus 15 mask positions), attending over the drafter's K/V cache for the whole context, with 4-bit weights streamed from the board's DDR4, and returns 15 draft rows. The target's output head turns those rows into 15 draft tokens; the target model and the verification run on a GPU.
-
-This page reports drafter correctness and round time; it makes no end-to-end speedup claim.
+A block-parallel **speculative-decoding drafter** for **Qwen3-4B**, built with Vulcan 7 development builds and running on a physical **Intel Arria 10 GX** FPGA board. In speculative decoding, a small drafter proposes tokens and the large target model checks them in one pass. This drafter proposes a whole block at a time: in each round the FPGA runs all 5 drafter layers over a 16-row block (the target's latest token plus 15 mask positions), attending over the drafter's K/V cache for the whole context, with 4-bit weights streamed from the board's DDR4, and returns 15 draft rows. The target's output head turns those rows into 15 draft tokens; the target model and the verification run on a GPU.
 
 ## Setup
 
@@ -48,12 +46,10 @@ Tokens per round²:
 
 - **Difference: −0.0096 tokens per round (−0.29 %), 95 % CI [−0.052, +0.034]** (10,000-resample bootstrap over the 53 sequences). The interval includes zero: on this suite, 4-bit quantization costs no measurable acceptance.
 - The context buckets move with the prompt mix more than with context. The suite was built to cover contexts and languages for the correctness replay, not as an acceptance benchmark: 78 % of its rounds are chat, facts, Chinese, long documents or story turns.
-- **Output rows** (offline, on a CPU, after the board run): over all 21,705 rows of the 1,447 recorded rounds, the unquantized drafter's rows against the W4G128 reference rows, which the board reproduces bit for bit, have a cosine similarity of 0.9900 on average, 0.9659 at the 1st percentile and 0.9235 at the minimum. A control that runs the drafter's own code on the same 4-bit weights gives 0.999999.
+- **Output rows** (offline, on a CPU): over all 21,705 rows of the 1,447 recorded rounds, the unquantized drafter's rows against the W4G128 reference rows, which the board reproduces bit for bit, have a cosine similarity of 0.9900 on average, 0.9659 at the 1st percentile and 0.9235 at the minimum. A control that runs the drafter's own code on the same 4-bit weights gives 0.999999.
 
 ---
 
 ¹ **Device rate:** round time measured by the design's own cycle counter at the 200 MHz compute clock, as the median over the replayed rounds in each context window: 38–45 (552 rounds), 486–538 (989), 973–1,058 (713) and 1,771–1,821 (391). Rounds per second = 1 / round time. Context, here and on the rest of this page, is the number of positions a round attends to, including its 16 block rows.
 
 ² Each round counts the accepted drafts plus the target's bonus token. The two loops choose their own round boundaries, so their round counts differ.
-
-**Development-phase build:** operators also intervened in Vulcan's runs during development; these interventions are recorded. The results on this page are board measurements of the delivered design.

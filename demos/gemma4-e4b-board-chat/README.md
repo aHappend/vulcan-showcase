@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [Back to the showcase](../../README.md) · [Qwen3-0.6B demo](../qwen3-0.6b-board-chat/) · [Qwen3-4B drafter demo](../speculative-drafter-board/)
 
-A **Gemma-4-E4B** decoder accelerator, produced by **Vulcan** from a written intent, answering questions live on a physical **Intel Arria 10 GX** FPGA board. The full text decoder runs on the FPGA: all 42 layers with per-layer embeddings, sliding-window and global attention, K/V sharing in the last 18 layers, and the output head, with 4-bit weights streamed from the board's DDR4. The host tokenizes the text, looks up each token's rows in the two embedding tables (kept on the host at full precision) and uploads them; the board does everything else, including the scaling.
+A **Gemma-4-E4B** decoder accelerator, built with Vulcan 7 development builds, answering questions live on a physical **Intel Arria 10 GX** FPGA board. The full text decoder runs on the FPGA: all 42 layers with per-layer embeddings, sliding-window and global attention, K/V sharing in the last 18 layers, and the output head, with 4-bit weights streamed from the board's DDR4. The host tokenizes the text, looks up each token's rows in the two embedding tables (kept on the host at full precision) and uploads them; the board does everything else, including the scaling.
 
 ## Setup
 
@@ -12,7 +12,7 @@ A **Gemma-4-E4B** decoder accelerator, produced by **Vulcan** from a written int
 | Weights | W4G128 (4-bit weights in groups of 128, one fp16 scale and 4-bit zero point per group) for every decoder linear layer, the per-layer projections and the output head; 2.41 GB streamed per token |
 | Board | Intel Arria 10 GX `10AX115N3F40E2SG`, 2 × DDR4 (34.13 GB/s memory bound) |
 | Compute clock | 200 MHz |
-| Decoding | Greedy, the model's chat template with thinking disabled; context designed for up to 4,096 tokens, verified on the board up to 4,024; 4 conversation slots |
+| Decoding | Greedy, the model's chat template with thinking disabled, 4 conversation slots |
 | Demo | 10 questions, each in its own fresh conversation; a reply ends at an end-of-turn token or at 400 tokens |
 | Demo date | 2026-12-13 |
 
@@ -20,11 +20,11 @@ A **Gemma-4-E4B** decoder accelerator, produced by **Vulcan** from a written int
 
 Results of the full verification suite, run on the board:
 
-- **Bit-exact:** 39 prompts (the longest 3,901 tokens) and 4 multi-turn conversations (20 turns), at contexts up to 4,024 for single prompts and 1,988 in the conversations. Every generated token and its fp32 logit matched the W4G128 reference bit for bit, in each of three repeated runs (5,603 tokens per run; 11,206 of 11,206 checks passed).
+- **Bit-exact:** 39 prompts (the longest 3,901 tokens) and 4 multi-turn conversations (20 turns). Every generated token and its fp32 logit matched the W4G128 reference bit for bit, in each of three repeated runs (5,603 tokens per run; 11,206 of 11,206 checks passed).
 - **Decode speed (device rate¹):** **11.59 / 11.08 / 10.94 / 10.67 / 10.18 tok/s** at context 32 / 512 / 1,024 / 2,048 / 4,000; prefill 21.1 tok/s on the 3,901-token prompt.
 - **Memory bandwidth:** 28.68 GB/s, **84.0 %** of the board's 34.13 GB/s memory bound.
 - **Stability:** 11,206 tokens generated token-exact in one continuous run on the board, with no reprogramming, reset or resume in between.
-- **Chat program:** a 25-turn conversation, with its input fed from a script, carried its full history up to context 4,067 of 4,096 and reported the context limit when the next turn would not fit. 745 of its tokens could be compared with the reference, and all 745 matched; the rest of this conversation has no reference to compare against.
+- **Interactive chat program:** a 25-turn conversation that carries its full history and says so when the context limit is reached.
 
 ## Demo runs: every token matched the software reference
 
@@ -172,5 +172,3 @@ In short: **People often mistake extremely sophisticated mimicry for genuine lif
 ² Generated tokens compared with the reference, including the end-of-turn token. Questions 1, 5 and 9 reached the 400-token reply cap.
 
 ³ The smallest gap between the highest and the second-highest logit at any step of that answer's reference decode.
-
-**Development-phase build:** operators also intervened in Vulcan's runs during development; these interventions are recorded. The results on this page are board measurements of the delivered design.

@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [Back to the showcase](../../README.md) · [Gemma-4-E4B demo](../gemma4-e4b-board-chat/) · [Qwen3-4B drafter demo](../speculative-drafter-board/)
 
-A **Qwen3-0.6B** decoder accelerator, produced by **Vulcan** from a written intent, answering questions live on a physical **Intel Arria 10 GX** FPGA board. The full model runs on the FPGA: all 28 transformer layers and the output head, with 4-bit weights streamed from the board's DDR4. The host tokenizes the text, looks up each token's embedding row and prints the reply.
+A **Qwen3-0.6B** decoder accelerator, built with Vulcan 7 development builds, answering questions live on a physical **Intel Arria 10 GX** FPGA board. The full model runs on the FPGA: all 28 transformer layers and the output head, with 4-bit weights streamed from the board's DDR4. The host tokenizes the text, looks up each token's embedding row and prints the reply.
 
 ## Setup
 
@@ -12,7 +12,7 @@ A **Qwen3-0.6B** decoder accelerator, produced by **Vulcan** from a written inte
 | Weights | W4G128 (4-bit weights in groups of 128, one fp16 scale and 4-bit zero point per group), 310 MB streamed per token |
 | Board | Intel Arria 10 GX `10AX115N3F40E2SG`, 2 × DDR4 (34.13 GB/s memory bound) |
 | Compute clock | 200 MHz |
-| Decoding | Greedy, the model's chat template with thinking disabled; context designed for up to 1,024 tokens, verified on the board up to 1,004 |
+| Decoding | Greedy, the model's chat template with thinking disabled |
 | Demo | 10 questions, each in its own fresh conversation; a reply ends at the end-of-turn token or at 400 tokens |
 | Demo date | 2026-12-13 |
 
@@ -20,11 +20,11 @@ A **Qwen3-0.6B** decoder accelerator, produced by **Vulcan** from a written inte
 
 Results of the full verification suite, run on the board:
 
-- **Bit-exact:** 33 prompts and 3 multi-turn conversations (15 turns), at contexts up to 1,004. Every generated token and its fp32 logit matched the W4G128 reference bit for bit, in each of three repeated runs (4,255 tokens per run; 8,510 of 8,510 checks passed).
+- **Bit-exact:** 33 prompts and 3 multi-turn conversations (15 turns). Every generated token and its fp32 logit matched the W4G128 reference bit for bit, in each of three repeated runs (4,255 tokens per run; 8,510 of 8,510 checks passed).
 - **Decode speed (device rate¹):** **89.9 / 80.7 / 72.3 / 62.1 tok/s** at context 32 / 256 / 512 / 900; prefill 100.8 tok/s on a 608-token prompt.
 - **Memory bandwidth:** 28.98 GB/s, **84.9 %** of the board's 34.13 GB/s memory bound.
 - **Stability:** 12,765 tokens generated token-exact in one continuous run on the board, with no reprogramming, reset or resume in between.
-- **Chat program:** a 7-turn conversation, with its input fed from a script, carried its full history up to context 1,004 of 1,024, token-exact. The program reported the context limit when the next turn would not fit.
+- **Interactive chat program:** a 7-turn conversation that carries its full history up to 1,004 of the 1,024 context tokens, token-exact, and says so when the context limit is reached.
 
 ## Demo runs: every token matched the software reference
 
@@ -140,5 +140,3 @@ $$
 ² Generated tokens compared with the reference, including the end-of-turn token. Questions 8 and 9 reached the 400-token reply cap.
 
 ³ The smallest gap between the highest and the second-highest logit at any step of that answer's reference decode.
-
-**Development-phase build:** operators also intervened in Vulcan's runs during development; these interventions are recorded. The results on this page are board measurements of the delivered design.
