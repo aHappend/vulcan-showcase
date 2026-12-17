@@ -172,3 +172,5 @@ In short: **People often mistake extremely sophisticated mimicry for genuine lif
 ² Generated tokens compared with the reference, including the end-of-turn token. Questions 1, 5 and 9 reached the 400-token reply cap.
 
 ³ The smallest gap between the highest and the second-highest logit at any step of that answer's reference decode.
+
+**Development-phase build:** operators also intervened in Vulcan's runs during development; these interventions are recorded. The results on this page are board measurements of the delivered design.

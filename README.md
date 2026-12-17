@@ -16,7 +16,7 @@
 
 Vulcan is a private, closed-source AI hardware-design engine. This repository is its public showcase. It covers two Vulcan generations and a set of standalone RTL IP cores:
 
-- **1. LLMs on the board:** three LLM accelerators, built with Vulcan 7 and published in December 2026 (200 MHz compute clock).
+- **1. LLMs on the board:** three LLM accelerators, built with Vulcan 7 development builds (December 2026); 200 MHz compute clock.
 - **2. Chip fleet:** 19 chips, built with Vulcan 3.0 and published in November 2026 (100 MHz timing target).
 - **3. RTL IP:** 12 standalone RTL cores.
 
@@ -33,6 +33,8 @@ The weights are 4-bit (W4G128) and stream from the board's DDR4. Board outputs a
 | [Qwen3-4B speculative-decoding drafter](demos/speculative-drafter-board/) | Block drafter for Qwen3-4B, all 5 layers, 16-token blocks | All 1,447 recorded draft rounds replayed in each of 23 runs (33,281 rounds) at contexts 38 to 1,821; every output row bit-exact. Deliberately corrupted weight images were detected. | 11.58 draft rounds/s at context 38–45 |
 
 ¹ Measured by the design's own cycle counter at the 200 MHz compute clock. For the two chat demos, the chat rate seen by the lab host is lower; their pages give both.
+
+**Development-phase build:** operators also intervened in Vulcan's runs during development; these interventions are recorded. The results in this section are board measurements of the delivered design.
 
 ## 2. Chip fleet
 
@@ -60,7 +62,9 @@ Every chip listed below completed **4-corner Quartus Prime 17.1 post-fit STA** i
 | [**`RIVET-H2`**](https://github.com/aHappend/rivet-h/tree/main/chips/rivet-h2) | [`rivet-h`](https://github.com/aHappend/rivet-h) | Streaming RFC 2104 HMAC-SHA-256 & multi-context message authenticator · Inner/outer key pad pipeline, context save/restore & DDR4 DMA | **`121.36 MHz`** (`+1.760 ns`) | `46,520 (11 %)` ALMs · `1` DSP · `199` M20K | **PASSED** | [**PDF**](https://github.com/aHappend/rivet-h/blob/main/chips/rivet-h2/REPORT.pdf) |
 | [**`SWAGE-S1`**](https://github.com/aHappend/swage-s/tree/main/chips/swage-s1) | [`swage-s`](https://github.com/aHappend/swage-s) | Streaming 2D bilinear image scaler · Q8.8 sub-pixel phase generator, dual-row SRAM line buffer, DSP interpolator & DDR4 DMA | **`126.09 MHz`** (`+2.069 ns`) | `45,375 (11 %)` ALMs · `8` DSP · `211` M20K | **PASSED** | [**PDF**](https://github.com/aHappend/swage-s/blob/main/chips/swage-s1/REPORT.pdf) |
 
-**Family repositories:** <a href="https://github.com/aHappend/anvil-q">Anvil-Q (LLM)</a> · <a href="https://github.com/aHappend/anvil-e">Anvil-E (Embed)</a> · <a href="https://github.com/aHappend/anvil-en">Anvil-EN (Gemma)</a> · <a href="https://github.com/aHappend/anvil-d">Anvil-D (MLA/MoE)</a> · <a href="https://github.com/aHappend/anvil-qn">Anvil-QN (Qwen3)</a> · <a href="https://github.com/aHappend/bellows-l">Bellows-L</a> · <a href="https://github.com/aHappend/bellows-n">Bellows-N</a> · <a href="https://github.com/aHappend/billet-f">Billet-F</a> · <a href="https://github.com/aHappend/billet-t">Billet-T</a> · <a href="https://github.com/aHappend/crucible-g">Crucible-G</a> · <a href="https://github.com/aHappend/furnace-x">Furnace-X</a> · <a href="https://github.com/aHappend/hammer-v">Hammer-V</a> · <a href="https://github.com/aHappend/rivet-a">Rivet-A</a> · <a href="https://github.com/aHappend/rivet-h">Rivet-H</a> · <a href="https://github.com/aHappend/swage-s">Swage-S</a> · <a href="https://github.com/aHappend/sable">SABLE</a>
+**Family repositories:** <a href="https://github.com/aHappend/anvil-q">Anvil-Q (LLM)</a> · <a href="https://github.com/aHappend/bellows-l">Bellows-L</a> · <a href="https://github.com/aHappend/billet-f">Billet-F</a> · <a href="https://github.com/aHappend/billet-t">Billet-T</a> · <a href="https://github.com/aHappend/crucible-g">Crucible-G</a> · <a href="https://github.com/aHappend/furnace-x">Furnace-X</a> · <a href="https://github.com/aHappend/hammer-v">Hammer-V</a> · <a href="https://github.com/aHappend/rivet-a">Rivet-A</a> · <a href="https://github.com/aHappend/rivet-h">Rivet-H</a> · <a href="https://github.com/aHappend/swage-s">Swage-S</a> · <a href="https://github.com/aHappend/sable">SABLE</a>
+
+**Other family repositories (archived sources; no chip listed):** <a href="https://github.com/aHappend/anvil-e">Anvil-E (Embed)</a> · <a href="https://github.com/aHappend/anvil-en">Anvil-EN (Gemma)</a> · <a href="https://github.com/aHappend/anvil-d">Anvil-D (MLA/MoE)</a> · <a href="https://github.com/aHappend/anvil-qn">Anvil-QN (Qwen3)</a> · <a href="https://github.com/aHappend/bellows-n">Bellows-N</a>
 
 ## 3. RTL IP
 

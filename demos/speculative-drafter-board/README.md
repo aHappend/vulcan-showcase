@@ -4,6 +4,8 @@
 
 A block-parallel **speculative-decoding drafter** for **Qwen3-4B**, produced by **Vulcan** from a written intent and running on a physical **Intel Arria 10 GX** FPGA board. In speculative decoding, a small drafter proposes tokens and the large target model checks them in one pass. This drafter proposes a whole block at a time: in each round the FPGA runs all 5 drafter layers over a 16-row block (the target's latest token plus 15 mask positions), attending over the drafter's K/V cache for the whole context, with 4-bit weights streamed from the board's DDR4, and returns 15 draft rows. The target's output head turns those rows into 15 draft tokens; the target model and the verification run on a GPU.
 
+This page reports drafter correctness and round time; it makes no end-to-end speedup claim.
+
 ## Setup
 
 | Item | Value |
@@ -53,3 +55,5 @@ Tokens per round²:
 ¹ **Device rate:** round time measured by the design's own cycle counter at the 200 MHz compute clock, as the median over the replayed rounds in each context window: 38–45 (552 rounds), 486–538 (989), 973–1,058 (713) and 1,771–1,821 (391). Rounds per second = 1 / round time. Context, here and on the rest of this page, is the number of positions a round attends to, including its 16 block rows.
 
 ² Each round counts the accepted drafts plus the target's bonus token. The two loops choose their own round boundaries, so their round counts differ.
+
+**Development-phase build:** operators also intervened in Vulcan's runs during development; these interventions are recorded. The results on this page are board measurements of the delivered design.

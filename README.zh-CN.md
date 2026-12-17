@@ -16,7 +16,7 @@
 
 Vulcan 是一个私有、闭源的 AI 硬件设计引擎，本仓库是它的公开展示页。内容来自两代 Vulcan，另附一组独立 RTL IP 核：
 
-- **1. 板上运行的大模型：** 3 个大模型加速器，由 Vulcan 7 构建，2026 年 12 月发布（计算时钟 200 MHz）。
+- **1. 板上运行的大模型：** 3 个大模型加速器，用 Vulcan 7 开发版构建（2026 年 12 月）；计算时钟 200 MHz。
 - **2. 芯片舰队：** 19 颗芯片，由 Vulcan 3.0 构建，2026 年 11 月发布（时序目标 100 MHz）。
 - **3. RTL IP：** 12 个独立 RTL 核。
 
@@ -33,6 +33,8 @@ Vulcan 是一个私有、闭源的 AI 硬件设计引擎，本仓库是它的公
 | [Qwen3-4B 推测解码草稿模型](demos/speculative-drafter-board/README.zh-CN.md) | Qwen3-4B 的块草稿模型，全部 5 层，每块 16 个 token | 记录下来的全部 1,447 轮草稿在 23 次运行中逐一重放（共 33,281 轮），上下文 38 至 1,821，每一行输出都逐位一致。故意损坏的权重镜像均被检出。 | 上下文 38–45 时每秒 11.58 轮草稿 |
 
 ¹ 由设计自带的周期计数器在 200 MHz 计算时钟下测得。两个对话演示中，实验室主机端看到的对话速度更低，各自页面同时给出两者。
+
+**开发期构建：** 开发过程中，操作人员也对 Vulcan 的运行进行过干预，这些干预均有记录。本节结果是交付设计的上板实测。
 
 ## 2. 芯片舰队
 
@@ -60,7 +62,9 @@ Vulcan 是一个私有、闭源的 AI 硬件设计引擎，本仓库是它的公
 | [**`RIVET-H2`**](https://github.com/aHappend/rivet-h/blob/main/chips/rivet-h2/README.zh-CN.md) | [`rivet-h`](https://github.com/aHappend/rivet-h) | 流式 RFC 2104 HMAC-SHA-256 多上下文消息认证码芯片（Gen-2） · 内外密钥异或流水线、上下文保存恢复与 DDR4 DMA | **`121.36 MHz`**（`+1.760 ns`） | `46,520 (11 %)` ALMs · `1` DSP · `199` M20K | **实测通过** | [**PDF**](https://github.com/aHappend/rivet-h/blob/main/chips/rivet-h2/REPORT.pdf) |
 | [**`SWAGE-S1`**](https://github.com/aHappend/swage-s/blob/main/chips/swage-s1/README.zh-CN.md) | [`swage-s`](https://github.com/aHappend/swage-s) | 流式二维双线性图像缩放 ISP 芯片 · Q8.8 亚像素相位发生器、双行 SRAM 行缓冲、DSP 插值阵列与 DDR4 DMA | **`126.09 MHz`**（`+2.069 ns`） | `45,375 (11 %)` ALMs · `8` DSP · `211` M20K | **实测通过** | [**PDF**](https://github.com/aHappend/swage-s/blob/main/chips/swage-s1/REPORT.pdf) |
 
-**家族仓库：** <a href="https://github.com/aHappend/anvil-q">Anvil-Q (LLM)</a> · <a href="https://github.com/aHappend/anvil-e">Anvil-E (编码器)</a> · <a href="https://github.com/aHappend/anvil-en">Anvil-EN (Gemma)</a> · <a href="https://github.com/aHappend/anvil-d">Anvil-D (MLA/MoE)</a> · <a href="https://github.com/aHappend/anvil-qn">Anvil-QN (Qwen3)</a> · <a href="https://github.com/aHappend/bellows-l">Bellows-L</a> · <a href="https://github.com/aHappend/bellows-n">Bellows-N</a> · <a href="https://github.com/aHappend/billet-f">Billet-F</a> · <a href="https://github.com/aHappend/billet-t">Billet-T</a> · <a href="https://github.com/aHappend/crucible-g">Crucible-G</a> · <a href="https://github.com/aHappend/furnace-x">Furnace-X</a> · <a href="https://github.com/aHappend/hammer-v">Hammer-V</a> · <a href="https://github.com/aHappend/rivet-a">Rivet-A</a> · <a href="https://github.com/aHappend/rivet-h">Rivet-H</a> · <a href="https://github.com/aHappend/swage-s">Swage-S</a> · <a href="https://github.com/aHappend/sable">SABLE</a>
+**家族仓库：** <a href="https://github.com/aHappend/anvil-q">Anvil-Q (LLM)</a> · <a href="https://github.com/aHappend/bellows-l">Bellows-L</a> · <a href="https://github.com/aHappend/billet-f">Billet-F</a> · <a href="https://github.com/aHappend/billet-t">Billet-T</a> · <a href="https://github.com/aHappend/crucible-g">Crucible-G</a> · <a href="https://github.com/aHappend/furnace-x">Furnace-X</a> · <a href="https://github.com/aHappend/hammer-v">Hammer-V</a> · <a href="https://github.com/aHappend/rivet-a">Rivet-A</a> · <a href="https://github.com/aHappend/rivet-h">Rivet-H</a> · <a href="https://github.com/aHappend/swage-s">Swage-S</a> · <a href="https://github.com/aHappend/sable">SABLE</a>
+
+**其他系列仓库（归档源码，未列芯片）：** <a href="https://github.com/aHappend/anvil-e">Anvil-E (编码器)</a> · <a href="https://github.com/aHappend/anvil-en">Anvil-EN (Gemma)</a> · <a href="https://github.com/aHappend/anvil-d">Anvil-D (MLA/MoE)</a> · <a href="https://github.com/aHappend/anvil-qn">Anvil-QN (Qwen3)</a> · <a href="https://github.com/aHappend/bellows-n">Bellows-N</a>
 
 ## 3. RTL IP
 

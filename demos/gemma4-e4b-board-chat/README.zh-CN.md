@@ -172,3 +172,5 @@ In short: **People often mistake extremely sophisticated mimicry for genuine lif
 ² 与参考逐一比对的生成 token 数，包含轮次结束符。第 1、5、9 题达到了 400 个 token 的回复上限。
 
 ³ 该回答的参考解码中，各步最高 logit 与次高 logit 之差的最小值。
+
+**开发期构建：** 开发过程中，操作人员也对 Vulcan 的运行进行过干预，这些干预均有记录。本页结果是交付设计的上板实测。
