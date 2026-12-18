@@ -17,10 +17,11 @@
 Vulcan is a private, closed-source AI hardware-design engine. This repository is its public showcase. It covers two Vulcan generations and a set of standalone RTL IP cores:
 
 - **1. LLMs on the board:** three LLM accelerators, built with Vulcan 7 development builds (December 2026); 200 MHz compute clock.
-- **2. Chip fleet:** 19 chips, built with Vulcan 3.0 and published in November 2026 (100 MHz timing target).
-- **3. RTL IP:** 12 standalone RTL cores.
+- **2. More designs on the board:** 11 smaller designs (DDR4 streaming, arithmetic, checksums and control logic), built with Vulcan 7 development builds (DEV data).
+- **3. Chip fleet:** 19 chips, built with Vulcan 3.0 and published in November 2026 (100 MHz timing target).
+- **4. RTL IP:** 12 standalone RTL cores.
 
-The LLM accelerators and the chip fleet use the same FPGA device, Intel Arria 10 GX `10AX115N3F40E2SG`.
+The LLM accelerators, the designs in section 2 and the chip fleet use the same FPGA device, Intel Arria 10 GX `10AX115N3F40E2SG`.
 
 ## 1. LLMs on the board
 
@@ -30,7 +31,25 @@ The LLM accelerators and the chip fleet use the same FPGA device, Intel Arria 10
 | [Gemma-4-E4B board chat](demos/gemma4-e4b-board-chat/) | Gemma-4-E4B decoder, all 42 layers | Bit-exact against the software reference on the board test suite; demo: 10 questions, all 2,670 tokens matched | 11.6 tok/s (84.0 % of the board's DDR4 bandwidth) |
 | [Qwen3-4B speculative-decoding drafter](demos/speculative-drafter-board/) | Block drafter for Qwen3-4B, all 5 layers, 16-token blocks | All 1,447 recorded draft rounds replayed in each of 23 runs (33,281 rounds); every output row matched the W4G128 software reference bit for bit; deliberately corrupted weight images were caught | 11.58 draft rounds/s at short context |
 
-## 2. Chip fleet
+## 2. More designs on the board
+
+Eleven smaller designs, built with Vulcan 7 development builds (DEV data: development results, not an evaluation) and run on the same FPGA board. Each design closed 4-corner post-fit timing in the full board image, and every board check passed in each of 3 repeated runs.
+
+| Design | Function | Clock | Board verification | Measured vs bound |
+| :--- | :--- | :--- | :--- | :--- |
+| [W4G128 GEMV](designs/w4g128-gemv/) | W4G128 matrix-vector multiply for Qwen3-0.6B-sized layers | 200 MHz | 22 jobs × 3 runs · 205/205 checks · 0 mismatches | 29.53 GB/s (86.5 % of DDR4 peak) vs ≥ 17.07 GB/s |
+| [INT8 dot-product unit](designs/int8-dot4/) | 4-lane signed INT8 dot product with a 64-bit accumulator | 100 MHz | 25 vectors × 3 runs · 75/75 checks · 0 mismatches | — |
+| [DDR4 read-back and address probe](designs/ddr4-readback-checksum/) | DDR4 path check: line checksums and per-channel capacity probe | 200 MHz | 37 jobs × 3 runs · 294/294 checks · 0 mismatches | — |
+| [CRC-32 / CRC-64 engine](designs/crc-ddr4-ranges/) | CRC-32/ISO-HDLC, CRC-32/BZIP2 and CRC-64/XZ over any DDR4 byte range | 200 MHz | 1,216 jobs × 3 runs · 4,853/4,853 checks · 0 mismatches | 25.59 GB/s (75.0 % of DDR4 peak) vs ≥ 17.07 GB/s |
+| [256-bit multiplier](designs/mul256-ddr4-arrays/) | Exact 256 × 256 → 512-bit products, unsigned or signed | 200 MHz | 33 jobs × 3 runs · 199/199 checks · 0 mismatches | 262,243 cycles vs ≤ 655,360 |
+| [Adler-32 / Fletcher-32](designs/adler-fletcher-checksums/) | Adler-32 (RFC 1950) and Fletcher-32 over a streamed message | 100 MHz | 579 vectors × 3 runs · 3,448/3,448 checks · 0 mismatches | — |
+| [PCIe flow-control credits](designs/pcie-flow-control-credits/) | PCIe transmitter flow-control credits for posted, non-posted and completion TLPs | 100 MHz | 3,740 vectors × 3 runs · 33,963/33,963 checks · 0 mismatches | — |
+| [LRU tag directory](designs/lru-tag-directory/) | Fully associative 16-entry directory of 64-bit tags in exact LRU order | 100 MHz | 94 vectors × 3 runs · 5,165/5,165 checks · 0 mismatches | — |
+| [Anti-replay windows](designs/anti-replay-windows/) | Four IPsec-style anti-replay windows over 64-bit sequence numbers | 100 MHz | 8,752 vectors × 3 runs · 52,208/52,208 checks · 0 mismatches | — |
+| [Saturating INT16 ALU](designs/saturating-int16-alu/) | Four-lane 16-bit SIMD ALU with saturating and rounding operations | 100 MHz | 378 vectors × 3 runs · 5,605/5,605 checks · 0 mismatches | — |
+| [Shared-buffer queues](designs/shared-buffer-queues/) | Four FIFO queues sharing one 64-entry buffer with reserves and limits | 100 MHz | 5,418 vectors × 3 runs · 70,965/70,965 checks · 0 mismatches | — |
+
+## 3. Chip fleet
 
 Every chip listed below completed **4-corner Quartus Prime 17.1 post-fit STA** inside the full PCIe Gen3x8 + DDR4-2133 platform shell (`10AX115N3F40E2SG`, all 95 active clocks closed) and **physical board hardware-in-the-loop** bit-exact execution. Every public chip package linked below provides open synthesizable SystemVerilog RTL, self-checking verification harnesses, 4-corner post-fit static timing receipts, physical PCIe Gen3x8 + DDR4-2133 board execution receipts, matched CPU/GPU benchmarks, and full engineering reports (`REPORT.pdf`).
 
@@ -60,7 +79,7 @@ Every chip listed below completed **4-corner Quartus Prime 17.1 post-fit STA** i
 
 **Other family repositories (archived sources; no chip listed):** <a href="https://github.com/aHappend/anvil-e">Anvil-E (Embed)</a> · <a href="https://github.com/aHappend/anvil-en">Anvil-EN (Gemma)</a> · <a href="https://github.com/aHappend/anvil-d">Anvil-D (MLA/MoE)</a> · <a href="https://github.com/aHappend/anvil-qn">Anvil-QN (Qwen3)</a> · <a href="https://github.com/aHappend/bellows-n">Bellows-N</a>
 
-## 3. RTL IP
+## 4. RTL IP
 
 | IP core | Highlights | Verification |
 | :--- | :--- | :--- |

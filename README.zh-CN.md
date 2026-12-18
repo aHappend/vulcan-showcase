@@ -17,10 +17,11 @@
 Vulcan 是一个私有、闭源的 AI 硬件设计引擎，本仓库是它的公开展示页。内容来自两代 Vulcan，另附一组独立 RTL IP 核：
 
 - **1. 板上运行的大模型：** 3 个大模型加速器，用 Vulcan 7 开发版构建（2026 年 12 月）；计算时钟 200 MHz。
-- **2. 芯片舰队：** 19 颗芯片，由 Vulcan 3.0 构建，2026 年 11 月发布（时序目标 100 MHz）。
-- **3. RTL IP：** 12 个独立 RTL 核。
+- **2. 板上运行的其他设计：** 11 个较小的设计（DDR4 流式处理、算术、校验和与控制逻辑），用 Vulcan 7 开发版构建（DEV 数据）。
+- **3. 芯片舰队：** 19 颗芯片，由 Vulcan 3.0 构建，2026 年 11 月发布（时序目标 100 MHz）。
+- **4. RTL IP：** 12 个独立 RTL 核。
 
-大模型加速器与芯片舰队使用同一型号的 FPGA 器件：Intel Arria 10 GX `10AX115N3F40E2SG`。
+大模型加速器、第 2 节的设计与芯片舰队使用同一型号的 FPGA 器件：Intel Arria 10 GX `10AX115N3F40E2SG`。
 
 ## 1. 板上运行的大模型
 
@@ -30,7 +31,25 @@ Vulcan 是一个私有、闭源的 AI 硬件设计引擎，本仓库是它的公
 | [Gemma-4-E4B 板上对话](demos/gemma4-e4b-board-chat/README.zh-CN.md) | Gemma-4-E4B 解码器，全部 42 层 | 在板上测试套件中与软件参考逐位一致；演示：10 个问题，2,670 个 token 全部一致 | 11.6 tok/s（达到板卡 DDR4 带宽的 84.0%） |
 | [Qwen3-4B 推测解码草稿模型](demos/speculative-drafter-board/README.zh-CN.md) | Qwen3-4B 的块草稿模型，全部 5 层，每块 16 个 token | 记录下来的全部 1,447 轮草稿在 23 次运行中逐一重放（共 33,281 轮），每一行输出都与 W4G128 软件参考逐位一致；故意损坏的权重镜像均被检出 | 短上下文下每秒 11.58 轮草稿 |
 
-## 2. 芯片舰队
+## 2. 板上运行的其他设计
+
+11 个较小的设计，用 Vulcan 7 开发版构建（DEV 数据：开发阶段的结果，不是评测结果），在同一块 FPGA 板上运行。每个设计都在完整板上镜像中通过了四角布局布线后时序收敛，所有上板检查在 3 次重复运行中均全部通过。
+
+| 设计 | 功能 | 时钟 | 上板验证 | 实测与界限 |
+| :--- | :--- | :--- | :--- | :--- |
+| [W4G128 GEMV](designs/w4g128-gemv/README.zh-CN.md) | 面向 Qwen3-0.6B 规模层的 W4G128 矩阵-向量乘 | 200 MHz | 22 个作业 × 3 次运行 · 205/205 项检查 · 0 处不一致 | 29.53 GB/s（DDR4 峰值的 86.5%），界限 ≥ 17.07 GB/s |
+| [INT8 点积单元](designs/int8-dot4/README.zh-CN.md) | 4 路有符号 INT8 点积，64 位累加器 | 100 MHz | 25 个向量 × 3 次运行 · 75/75 项检查 · 0 处不一致 | — |
+| [DDR4 读回与地址探测](designs/ddr4-readback-checksum/README.zh-CN.md) | DDR4 通路检查：行校验和与各通道容量探测 | 200 MHz | 37 个作业 × 3 次运行 · 294/294 项检查 · 0 处不一致 | — |
+| [CRC-32 / CRC-64 引擎](designs/crc-ddr4-ranges/README.zh-CN.md) | 对任意 DDR4 字节区间计算 CRC-32/ISO-HDLC、CRC-32/BZIP2 与 CRC-64/XZ | 200 MHz | 1,216 个作业 × 3 次运行 · 4,853/4,853 项检查 · 0 处不一致 | 25.59 GB/s（DDR4 峰值的 75.0%），界限 ≥ 17.07 GB/s |
+| [256 位乘法器](designs/mul256-ddr4-arrays/README.zh-CN.md) | 精确的 256 × 256 → 512 位乘积，无符号或有符号 | 200 MHz | 33 个作业 × 3 次运行 · 199/199 项检查 · 0 处不一致 | 262,243 个周期，界限 ≤ 655,360 |
+| [Adler-32 / Fletcher-32](designs/adler-fletcher-checksums/README.zh-CN.md) | 对流式写入的消息计算 Adler-32（RFC 1950）与 Fletcher-32 | 100 MHz | 579 个向量 × 3 次运行 · 3,448/3,448 项检查 · 0 处不一致 | — |
+| [PCIe 流控信用](designs/pcie-flow-control-credits/README.zh-CN.md) | 针对 posted、non-posted 与 completion TLP 的 PCIe 发送端流控信用 | 100 MHz | 3,740 个向量 × 3 次运行 · 33,963/33,963 项检查 · 0 处不一致 | — |
+| [LRU 标签目录](designs/lru-tag-directory/README.zh-CN.md) | 全相联 16 项 64 位标签目录，严格 LRU 顺序 | 100 MHz | 94 个向量 × 3 次运行 · 5,165/5,165 项检查 · 0 处不一致 | — |
+| [防重放窗口](designs/anti-replay-windows/README.zh-CN.md) | 4 个 IPsec 风格的 64 位序列号防重放窗口 | 100 MHz | 8,752 个向量 × 3 次运行 · 52,208/52,208 项检查 · 0 处不一致 | — |
+| [饱和 INT16 ALU](designs/saturating-int16-alu/README.zh-CN.md) | 带饱和与舍入运算的 4 路 16 位 SIMD ALU | 100 MHz | 378 个向量 × 3 次运行 · 5,605/5,605 项检查 · 0 处不一致 | — |
+| [共享缓冲队列](designs/shared-buffer-queues/README.zh-CN.md) | 4 个 FIFO 队列共享一个 64 项缓冲区，带预留与上限 | 100 MHz | 5,418 个向量 × 3 次运行 · 70,965/70,965 项检查 · 0 处不一致 | — |
+
+## 3. 芯片舰队
 
 下表全部芯片均已在完整 PCIe Gen3x8 + DDR4-2133 平台外壳（`10AX115N3F40E2SG`，全片 95 个活动时钟域闭合）内通过 **Quartus Prime 17.1 四温度电压角布局布线后静态时序签核** 与 **物理板卡硬件在环逐字节实测**。下方所有公开芯片包均完整提供可综合 SystemVerilog RTL 源码、自检验证平台、四角静态时序签核凭证、PCIe Gen3x8 + DDR4-2133 物理板卡上板实测记录、同口径 CPU/GPU 基准对比及完整工程签核报告（`REPORT.pdf`）。
 
@@ -60,7 +79,7 @@ Vulcan 是一个私有、闭源的 AI 硬件设计引擎，本仓库是它的公
 
 **其他家族仓库（归档源码，未列芯片）：** <a href="https://github.com/aHappend/anvil-e">Anvil-E (编码器)</a> · <a href="https://github.com/aHappend/anvil-en">Anvil-EN (Gemma)</a> · <a href="https://github.com/aHappend/anvil-d">Anvil-D (MLA/MoE)</a> · <a href="https://github.com/aHappend/anvil-qn">Anvil-QN (Qwen3)</a> · <a href="https://github.com/aHappend/bellows-n">Bellows-N</a>
 
-## 3. RTL IP
+## 4. RTL IP
 
 | IP 核 | 特性 | 验证 |
 | :--- | :--- | :--- |
