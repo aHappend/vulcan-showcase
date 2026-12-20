@@ -52,3 +52,37 @@ Results on the physical board:
 ---
 
 ¹ **Measured:** the median of the 3 board runs, timed by the platform's job-cycle counter at the 200 MHz compute clock. In the last column, above 1 is better for a bandwidth (a minimum) and below 1 is better for a cycle count (a maximum).
+
+## Newer engine line (December 2026)
+
+> **Vulcan 7, newest development line (DEV data).** Every number in this section is DEV data (development run, not an evaluation result).
+
+Built again from its written intent by the newest line, and verified on the board with 1,304 jobs.
+
+| Item | Newer line | Earlier result (above) |
+|---|---|---|
+| 4-corner timing, whole image | closed · worst setup +0.098 ns · worst hold +0.010 ns | closed · worst setup +0.053 ns · worst hold +0.010 ns |
+| Setup slack, paths to and from this design | +0.292 ns | +0.435 ns |
+| Resources, whole image | 72,209 ALMs · 401 M20K · 1 DSP | 70,157 ALMs · 401 M20K · 1 DSP |
+| Resources, this design alone | 22,301 ALMs · 70 M20K · 0 DSP | 19,556 ALMs · 70 M20K · 0 DSP |
+| Board runs | 1,304 jobs × 3 runs (3,912 observations) | 1,216 jobs × 3 runs (3,648 observations) |
+| Checks | 5,397 of 5,397 passed · 0 mismatches · 3 runs agree | 4,853 of 4,853 passed · 0 mismatches · 3 runs agree |
+| CRC-32/ISO-HDLC, 32 MiB: bandwidth¹ | 25.59 GB/s (75.0 % of the DDR4 peak), bound ≥ 17.07 GB/s | 25.59 GB/s (75.0 % of the DDR4 peak) |
+| CRC-64/XZ, 32 MiB: bandwidth¹ | 25.59 GB/s (75.0 % of the DDR4 peak), bound ≥ 17.07 GB/s | 25.59 GB/s (75.0 % of the DDR4 peak) |
+| CRC-32/ISO-HDLC, 32 MiB: job cycles¹ | 262,243 cycles (1.311 ms), bound ≤ 393,216 | 262,223 cycles (1.311 ms) |
+| CRC-64/XZ, 32 MiB: job cycles¹ | 262,252 cycles (1.311 ms), bound ≤ 393,216 | 262,223 cycles (1.311 ms) |
+| Wall time · rework rounds | 4.7 h · 3 | — |
+| Human input | 0 human answers or interventions during the run | — |
+
+Per-corner slack of the newer board image (200 MHz, 950 mV):
+
+| Corner | Setup slack | Hold slack | Recovery slack | Removal slack |
+|---|---:|---:|---:|---:|
+| Slow, 100 °C | +0.098 ns | +0.037 ns | +0.443 ns | +0.259 ns |
+| Slow, 0 °C | +0.105 ns | +0.013 ns | +0.637 ns | +0.249 ns |
+| Fast, 100 °C | +0.197 ns | +0.012 ns | +0.937 ns | +0.161 ns |
+| Fast, 0 °C | +0.202 ns | +0.010 ns | +1.225 ns | +0.135 ns |
+
+**Coverage note:** the engine lists 5 of 92 requirement rows as owed or not shown able to fail on the board; see the order record.
+
+¹ Newer line: the median of the board samples over the 3 runs (6 samples per 32 MiB measurement), timed by the platform's job-cycle counter at the 200 MHz compute clock.

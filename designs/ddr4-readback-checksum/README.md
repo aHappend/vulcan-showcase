@@ -46,3 +46,31 @@ The board observations on this page were recorded in an earlier board session wi
 ## Measured rate vs bound
 
 This design has no throughput target; this page reports function and timing only.
+
+## Newer engine line (December 2026)
+
+> **Vulcan 7, newest development line (DEV data).** Every number in this section is DEV data (development run, not an evaluation result).
+
+Built again from its written intent by the newest line. The address-space probe again found that each channel wraps at 2 GiB (address bit 31), 4 GiB in total, which equals the board's stated capacity. The board observations were recorded earlier in the same run, with the same board image, and were checked against the expected values again afterwards; the board was not run a second time.
+
+| Item | Newer line | Earlier result (above) |
+|---|---|---|
+| 4-corner timing, whole image | closed · worst setup +0.091 ns · worst hold +0.002 ns | closed · worst setup +0.105 ns · worst hold +0.009 ns |
+| Setup slack, paths to and from this design | +0.376 ns | +0.514 ns |
+| Resources, whole image | 60,460 ALMs · 389 M20K · 1 DSP | 60,570 ALMs · 337 M20K · 1 DSP |
+| Resources, this design alone | 9,400 ALMs · 58 M20K · 0 DSP | 10,074 ALMs · 6 M20K · 0 DSP |
+| Board runs | 28 jobs × 3 runs (84 observations) | 37 jobs × 3 runs (111 observations) |
+| Checks | 205 of 205 passed · 0 mismatches · 3 runs agree | 294 of 294 passed · 0 mismatches · 3 runs agree |
+| Wall time · rework rounds | 3.6 h over 2 runs (one restart) · 2 | — |
+| Human input | 0 human answers to design questions; 2 operator interventions (one restart, one configuration change) | — |
+
+Per-corner slack of the newer board image (200 MHz, 950 mV):
+
+| Corner | Setup slack | Hold slack | Recovery slack | Removal slack |
+|---|---:|---:|---:|---:|
+| Slow, 100 °C | +0.109 ns | +0.038 ns | +0.268 ns | +0.276 ns |
+| Slow, 0 °C | +0.091 ns | +0.002 ns | +0.531 ns | +0.270 ns |
+| Fast, 100 °C | +0.134 ns | +0.013 ns | +0.909 ns | +0.163 ns |
+| Fast, 0 °C | +0.145 ns | +0.010 ns | +1.150 ns | +0.140 ns |
+
+**Coverage note:** the engine lists 1 of 26 requirement rows as owed or not shown able to fail on the board; see the order record.

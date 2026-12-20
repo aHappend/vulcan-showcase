@@ -49,3 +49,34 @@ Results on the physical board:
 ---
 
 ¹ **Measured:** the median of the 3 board runs, timed by the platform's job-cycle counter at the 200 MHz compute clock. In the last column, below 1 means the job finished inside its cycle budget.
+
+## Newer engine line (December 2026)
+
+> **Vulcan 7, newest development line (DEV data).** Every number in this section is DEV data (development run, not an evaluation result).
+
+Built again from its written intent by the newest line. The board job list grew from 33 to 54 jobs, including a signed job of the maximum 2^20 products.
+
+| Item | Newer line | Earlier result (above) |
+|---|---|---|
+| 4-corner timing, whole image | closed · worst setup +0.105 ns · worst hold +0.006 ns | closed · worst setup +0.059 ns · worst hold +0.008 ns |
+| Setup slack, paths to and from this design | +0.493 ns | +0.110 ns |
+| Resources, whole image | 65,468 ALMs · 512 M20K · 101 DSP | 72,553 ALMs · 438 M20K · 101 DSP |
+| Resources, this design alone | 14,462 ALMs · 181 M20K · 100 DSP | 21,211 ALMs · 107 M20K · 100 DSP |
+| Board runs | 54 jobs × 3 runs (162 observations) | 33 jobs × 3 runs (99 observations) |
+| Checks | 282 of 282 passed · 0 mismatches · 3 runs agree | 199 of 199 passed · 0 mismatches · 3 runs agree |
+| Signed job of 2^18 products: job cycles¹ | 262,239 cycles (1.311 ms), bound ≤ 655,360 | 262,243 cycles (1.311 ms) |
+| Wall time · rework rounds | 3.8 h · 1 | — |
+| Human input | 0 human answers or interventions during the run | — |
+
+Per-corner slack of the newer board image (200 MHz, 950 mV):
+
+| Corner | Setup slack | Hold slack | Recovery slack | Removal slack |
+|---|---:|---:|---:|---:|
+| Slow, 100 °C | +0.137 ns | +0.038 ns | +0.226 ns | +0.239 ns |
+| Slow, 0 °C | +0.105 ns | +0.006 ns | +0.519 ns | +0.236 ns |
+| Fast, 100 °C | +0.170 ns | +0.011 ns | +0.929 ns | +0.151 ns |
+| Fast, 0 °C | +0.187 ns | +0.010 ns | +1.164 ns | +0.131 ns |
+
+**Coverage note:** the engine lists 3 of 80 requirement rows as owed or not shown able to fail on the board; see the order record.
+
+¹ Newer line: the median of the board samples over the 3 runs, timed by the platform's job-cycle counter at the 200 MHz compute clock.

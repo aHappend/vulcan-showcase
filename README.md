@@ -17,11 +17,23 @@
 Vulcan is a private, closed-source AI hardware-design engine. This repository is its public showcase. It covers two Vulcan generations and a set of standalone RTL IP cores:
 
 - **1. LLMs on the board:** three LLM accelerators, built with Vulcan 7 development builds (December 2026); 200 MHz compute clock.
-- **2. More designs on the board:** 11 smaller designs (DDR4 streaming, arithmetic, checksums and control logic), built with Vulcan 7 development builds (DEV data).
+- **2. More designs on the board:** 17 designs (a RISC-V processor, compression, encryption, DDR4 streaming, arithmetic, checksums, error correction and control logic), built with Vulcan 7 development builds (DEV data).
 - **3. Chip fleet:** 19 chips, built with Vulcan 3.0 and published in November 2026 (100 MHz timing target).
 - **4. RTL IP:** 12 standalone RTL cores.
 
 The LLM accelerators, the designs in section 2 and the chip fleet use the same FPGA device, Intel Arria 10 GX `10AX115N3F40E2SG`.
+
+## What's new (December 2026)
+
+12 designs passed on the board with the newest Vulcan 7 development line (DEV data: development runs, not evaluation results): 6 new designs and 6 earlier designs built again. Each closed 4-corner post-fit timing in the full board image, every board check passed in each of 3 repeated runs, and 10 of the 12 runs needed no human input.
+
+- **New:** [RV64IM processor](designs/rv64im-processor/) runs GCC-built RISC-V programs from DDR4; 51,893 of 51,893 board checks; insertion sort at 0.67 instructions per cycle (37.98 M cycles vs a 42.17 M bound).
+- **New:** [LZ4 block decoder](designs/lz4-block-decoder/) decodes batches of LZ4 blocks with exact error reporting; 407 of 407 board checks; 7.76 decoded bytes per cycle on 8 MiB of random data (bound ≥ 2).
+- **New:** [AES-128-GCM record engine](designs/aes-gcm-records/) seals and opens authenticated records with a CRC-32C check; 1,829 of 1,829 board checks; a 128 KiB seal in 17,761 cycles (bound ≤ 36,864).
+- **New:** [Masked pattern search](designs/masked-pattern-search/) finds every match of a 1–16-byte masked pattern in DDR4; 450 of 450 board checks; 32 MiB searched in 1.31 ms, 75 % of the DDR4 peak (bound: 50 %).
+- **New:** [I2C bus monitor](designs/i2c-bus-monitor/) decodes and logs I2C bus events from line samples; 18,646 of 18,646 board checks.
+- **New:** [(72,64) SECDED codec](designs/secded-72-64/) encodes, corrects single-bit errors and detects double-bit errors; 16,751 of 16,751 board checks.
+- **Built again with the newest line:** [W4G128 GEMV](designs/w4g128-gemv/#newer-engine-line-december-2026) · [CRC-32 / CRC-64 engine](designs/crc-ddr4-ranges/#newer-engine-line-december-2026) · [256-bit multiplier](designs/mul256-ddr4-arrays/#newer-engine-line-december-2026) · [PCIe flow-control credits](designs/pcie-flow-control-credits/#newer-engine-line-december-2026) · [INT8 dot-product unit](designs/int8-dot4/#newer-engine-line-december-2026) · [DDR4 read-back and address probe](designs/ddr4-readback-checksum/#newer-engine-line-december-2026). Each page has a new "Newer engine line" section with the newer numbers next to the earlier ones.
 
 ## 1. LLMs on the board
 
@@ -33,7 +45,7 @@ The LLM accelerators, the designs in section 2 and the chip fleet use the same F
 
 ## 2. More designs on the board
 
-Eleven smaller designs, built with Vulcan 7 development builds (DEV data: development results, not an evaluation) and run on the same FPGA board. Each design closed 4-corner post-fit timing in the full board image, and every board check passed in each of 3 repeated runs.
+Seventeen designs, built with Vulcan 7 development builds (DEV data: development results, not an evaluation) and run on the same FPGA board. Each design closed 4-corner post-fit timing in the full board image, and every board check passed in each of 3 repeated runs. The last six rows are new in December 2026, built with the newest line; six of the earlier designs were also built again with it (see What's new).
 
 | Design | Function | Clock | Board verification | Measured vs bound |
 | :--- | :--- | :--- | :--- | :--- |
@@ -48,6 +60,12 @@ Eleven smaller designs, built with Vulcan 7 development builds (DEV data: develo
 | [Anti-replay windows](designs/anti-replay-windows/) | Four IPsec-style anti-replay windows over 64-bit sequence numbers | 100 MHz | 8,752 vectors × 3 runs · 52,208/52,208 checks · 0 mismatches | — |
 | [Saturating INT16 ALU](designs/saturating-int16-alu/) | Four-lane 16-bit SIMD ALU with saturating and rounding operations | 100 MHz | 378 vectors × 3 runs · 5,605/5,605 checks · 0 mismatches | — |
 | [Shared-buffer queues](designs/shared-buffer-queues/) | Four FIFO queues sharing one 64-entry buffer with reserves and limits | 100 MHz | 5,418 vectors × 3 runs · 70,965/70,965 checks · 0 mismatches | — |
+| [RV64IM processor](designs/rv64im-processor/) | RV64IM RISC-V core running host-loaded programs from DDR4 | 200 MHz | 1,166 jobs × 3 runs · 51,893/51,893 checks · 0 mismatches | 37,981,802 cycles vs ≤ 42,165,536 (insertion sort) |
+| [LZ4 block decoder](designs/lz4-block-decoder/) | Batch decoding of raw LZ4 blocks with exact error reporting | 200 MHz | 45 jobs × 3 runs · 407/407 checks · 0 mismatches | 1,081,602 cycles vs ≤ 4,198,400 (8 MiB random block) |
+| [AES-128-GCM record engine](designs/aes-gcm-records/) | AES-128-GCM seal and open of self-describing records, with a CRC-32C check | 200 MHz | 356 jobs × 3 runs · 1,829/1,829 checks · 0 mismatches | 17,761 cycles vs ≤ 36,864 (128 KiB seal) |
+| [Masked pattern search](designs/masked-pattern-search/) | Every occurrence of a masked 1–16-byte pattern in a DDR4 buffer | 200 MHz | 67 jobs × 3 runs · 450/450 checks · 0 mismatches | 262,278.5 cycles vs ≤ 393,216 (32 MiB) |
+| [I2C bus monitor](designs/i2c-bus-monitor/) | I2C bus decoding and event logging from host-written line samples | 100 MHz | 2,250 vectors × 3 runs · 18,646/18,646 checks · 0 mismatches | — |
+| [(72,64) SECDED codec](designs/secded-72-64/) | (72,64) extended Hamming encode, single-error correct, double-error detect | 100 MHz | 4,527 vectors × 3 runs · 16,751/16,751 checks · 0 mismatches | — |
 
 ## 3. Chip fleet
 
