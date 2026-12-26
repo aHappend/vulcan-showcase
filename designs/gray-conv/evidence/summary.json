@@ -1,0 +1,233 @@
+{
+ "order": "20261225-37253d",
+ "slug": "gray_conv",
+ "folder": "gray-conv",
+ "name": {
+  "en": "Gray-code converter and counter",
+  "zh": "Gray 码转换与计数"
+ },
+ "purpose": {
+  "en": "64-bit binary/Gray conversion and a 32-bit Gray counter.",
+  "zh": "64 位二进制与 Gray 码互转，加一个 32 位 Gray 码计数器。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "small",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 195.9,
+  "regs": 279,
+  "m20k": 0,
+  "dsp": 0,
+  "role_setup_ns": 5.656,
+  "role_hold_ns": 0.058,
+  "setup_ns": 0.064,
+  "hold_ns": 0.01,
+  "recovery_ns": 0.426,
+  "removal_ns": 0.137,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.038,
+     "recovery": 0.426,
+     "removal": 0.253,
+     "setup": 0.094
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.014,
+     "recovery": 0.578,
+     "removal": 0.247,
+     "setup": 0.064
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.012,
+     "recovery": 0.97,
+     "removal": 0.159,
+     "setup": 0.13
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.01,
+     "recovery": 1.214,
+     "removal": 0.137,
+     "setup": 0.142
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 42401,
+  "groups": 42401,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "ok": true,
+   "setup_ns": 0.064,
+   "hold_ns": 0.01,
+   "role_setup_ns": 5.656,
+   "delivered": true
+  },
+  {
+   "seed": 2,
+   "ok": true,
+   "setup_ns": 0.105,
+   "hold_ns": 0.01,
+   "role_setup_ns": 6.029,
+   "delivered": false
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "mutants": 18,
+  "run": 18,
+  "caught": 17,
+  "undecided": 0,
+  "reruns": 0,
+  "alive": 1,
+  "note": {
+   "en": "Mutant 13 widens a replication that the assignment truncates again; judged equivalent from the diff.",
+   "zh": "13 号把复制宽度改大，赋值时又被截掉；根据 diff 判为等价。"
+  }
+ },
+ "rtl": {
+  "files": 1,
+  "lines": 87,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 994,
+  "files": 8
+ },
+ "time": {
+  "effective_min": 248,
+  "wall_min": 363
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "CONV_B2G",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.values_checked:CONV_B2G >= 20000 (fixed)",
+   "check_zh": "simulate.values_checked:CONV_B2G >= 20000（固定）"
+  },
+  {
+   "id": "CONV_G2B",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.values_checked:CONV_G2B >= 20000 (fixed)",
+   "check_zh": "simulate.values_checked:CONV_G2B >= 20000（固定）"
+  },
+  {
+   "id": "CONV_EDGE",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "CNT",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.steps_checked:CNT >= 2000 (fixed)",
+   "check_zh": "simulate.steps_checked:CNT >= 2000（固定）"
+  },
+  {
+   "id": "CNT_WRAP",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "LINT",
+   "core": false,
+   "state": "proven",
+   "check": "lint.errors == 0",
+   "check_zh": "lint.errors == 0"
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "REPLAY",
+   "core": false,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0; the rest at their defaults: spacing_cycles 16; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board_replay.vector_groups_not_passed == 0；其余条件取默认值：spacing_cycles 16；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_SCALE",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_passed >= 40000 (fixed); no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_passed >= 40000（固定）；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

@@ -1,0 +1,172 @@
+{
+ "order": "20261225-2944f0",
+ "slug": "csr_m",
+ "folder": "csr-m",
+ "name": {
+  "en": "Machine-mode CSRs and traps",
+  "zh": "机器模式 CSR 与陷阱"
+ },
+ "purpose": {
+  "en": "RISC-V M-mode CSR file and trap entry/return, by simulation and formal proof.",
+  "zh": "RISC-V 机器模式 CSR 与陷阱进出，经仿真和形式验证。"
+ },
+ "result": "completed",
+ "ended": "2026-12-25",
+ "scope": "simulation",
+ "reached": [
+  {
+   "target": null,
+   "level": null,
+   "said": "",
+   "said_zh": ""
+  }
+ ],
+ "size": "small",
+ "asic": null,
+ "mutation": {
+  "mutants": 158,
+  "run": 158,
+  "caught": 154,
+  "undecided": 0,
+  "reruns": 0,
+  "alive": 4,
+  "note": {
+   "en": "All four move the ID register's read address to a neighbour, which is equivalent while the ID parameters are zero (the default). Judged from the diff; no run.",
+   "zh": "四个都把 ID 寄存器的读地址改成相邻地址，在默认参数（ID 全为 0）下与原设计等价。根据 diff 判断，没有运行证明。"
+  }
+ },
+ "rtl": {
+  "files": 1,
+  "lines": 179,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 1344,
+  "files": 4
+ },
+ "time": {
+  "effective_min": 307,
+  "wall_min": 414
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "CSR_MAP",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "CSR_OPS",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "CSR_ILLEGAL",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "TRAP_ENTRY",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "IRQ_ACCEPT",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "MTVEC_VECTOR",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "MRET",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "COUNTERS",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "EN_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "FV_TRAP_MIE",
+   "core": true,
+   "state": "proven",
+   "check": "formal.task:FV_TRAP_MIE == 'pass'",
+   "check_zh": "formal.task:FV_TRAP_MIE == 'pass'"
+  },
+  {
+   "id": "FV_MRET_MIE",
+   "core": true,
+   "state": "proven",
+   "check": "formal.task:FV_MRET_MIE == 'pass'",
+   "check_zh": "formal.task:FV_MRET_MIE == 'pass'"
+  },
+  {
+   "id": "FV_MEPC_ALIGN",
+   "core": true,
+   "state": "proven",
+   "check": "formal.task:FV_MEPC_ALIGN == 'pass'",
+   "check_zh": "formal.task:FV_MEPC_ALIGN == 'pass'"
+  },
+  {
+   "id": "FV_IRQ",
+   "core": true,
+   "state": "proven",
+   "check": "formal.task:FV_IRQ == 'pass'",
+   "check_zh": "formal.task:FV_IRQ == 'pass'"
+  },
+  {
+   "id": "FV_NO_WRITE",
+   "core": true,
+   "state": "proven",
+   "check": "formal.task:FV_NO_WRITE == 'pass'",
+   "check_zh": "formal.task:FV_NO_WRITE == 'pass'"
+  },
+  {
+   "id": "LINT",
+   "core": true,
+   "state": "proven",
+   "check": "lint.errors == 0",
+   "check_zh": "lint.errors == 0"
+  },
+  {
+   "id": "LINT_WARN",
+   "core": false,
+   "state": "proven",
+   "check": "lint.warnings == 0",
+   "check_zh": "lint.warnings == 0"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

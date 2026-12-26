@@ -1,0 +1,216 @@
+{
+ "order": "20261225-fe3eaa",
+ "slug": "pwm3_dt",
+ "folder": "pwm3-dt",
+ "name": {
+  "en": "Three-phase PWM with dead time",
+  "zh": "三相互补 PWM 带死区"
+ },
+ "purpose": {
+  "en": "Centre-aligned complementary pairs whose high and low sides are never on together.",
+  "zh": "中心对齐的三对互补输出，同一对上下管任何时候都不会同时导通。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "medium",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 972.8,
+  "regs": 1124,
+  "m20k": 0,
+  "dsp": 0,
+  "role_setup_ns": 4.972,
+  "role_hold_ns": 0.016,
+  "setup_ns": 0.105,
+  "hold_ns": 0.01,
+  "recovery_ns": 0.475,
+  "removal_ns": 0.139,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.039,
+     "recovery": 0.475,
+     "removal": 0.274,
+     "setup": 0.15
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.014,
+     "recovery": 0.585,
+     "removal": 0.258,
+     "setup": 0.105
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.013,
+     "recovery": 1.008,
+     "removal": 0.149,
+     "setup": 0.16
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.01,
+     "recovery": 1.234,
+     "removal": 0.139,
+     "setup": 0.164
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 1001,
+  "groups": 1001,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "ok": true,
+   "setup_ns": 0.105,
+   "hold_ns": 0.01,
+   "role_setup_ns": 4.972,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "none": "none_completed"
+ },
+ "rtl": {
+  "files": 2,
+  "lines": 432,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 2067,
+  "files": 7
+ },
+ "time": {
+  "effective_min": 382,
+  "wall_min": 502
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "NO_OVERLAP",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.test:NO_OVERLAP == 'pass' on unit u_pwm; the rest at their defaults: tests not given",
+   "check_zh": "simulate.test:NO_OVERLAP == 'pass'，在单元 u_pwm 上；其余条件取默认值：tests 不指定"
+  },
+  {
+   "id": "PWM_WAVE",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.test:PWM_WAVE == 'pass' on unit u_pwm; the rest at their defaults: tests not given",
+   "check_zh": "simulate.test:PWM_WAVE == 'pass'，在单元 u_pwm 上；其余条件取默认值：tests 不指定"
+  },
+  {
+   "id": "DEAD_TIME",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.test:DEAD_TIME == 'pass' on unit u_pwm; the rest at their defaults: tests not given",
+   "check_zh": "simulate.test:DEAD_TIME == 'pass'，在单元 u_pwm 上；其余条件取默认值：tests 不指定"
+  },
+  {
+   "id": "SHADOW",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.test:SHADOW == 'pass' on unit u_pwm; the rest at their defaults: tests not given",
+   "check_zh": "simulate.test:SHADOW == 'pass'，在单元 u_pwm 上；其余条件取默认值：tests 不指定"
+  },
+  {
+   "id": "ESTOP",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.test:ESTOP == 'pass' on unit u_pwm; the rest at their defaults: tests not given",
+   "check_zh": "simulate.test:ESTOP == 'pass'，在单元 u_pwm 上；其余条件取默认值：tests 不指定"
+  },
+  {
+   "id": "FUNC_STATS",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "REGS",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_SIZE",
+   "core": true,
+   "state": "proven",
+   "check": "board_check.vector_groups >= 800 (fixed)",
+   "check_zh": "board_check.vector_groups >= 800（固定）"
+  },
+  {
+   "id": "REPLAY",
+   "core": false,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0; the rest at their defaults: spacing_cycles 16; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board_replay.vector_groups_not_passed == 0；其余条件取默认值：spacing_cycles 16；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "LINT",
+   "core": false,
+   "state": "proven",
+   "check": "lint.errors == 0",
+   "check_zh": "lint.errors == 0"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

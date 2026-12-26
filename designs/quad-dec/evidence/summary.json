@@ -1,0 +1,293 @@
+{
+ "order": "20261226-92d4cf",
+ "slug": "quad_dec",
+ "folder": "quad-dec",
+ "name": {
+  "en": "Quadrature encoder interface",
+  "zh": "正交编码器接口"
+ },
+ "purpose": {
+  "en": "4× quadrature decoding with glitch filtering and a built-in two-phase signal generator.",
+  "zh": "4 倍频正交解码，带去毛刺滤波和内置两相信号发生器。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "small",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 1311.8,
+  "regs": 1720,
+  "m20k": 0,
+  "dsp": 0,
+  "role_setup_ns": 4.891,
+  "role_hold_ns": 0.02,
+  "setup_ns": 0.091,
+  "hold_ns": 0.009,
+  "recovery_ns": 0.472,
+  "removal_ns": 0.124,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.037,
+     "recovery": 0.472,
+     "removal": 0.237,
+     "setup": 0.128
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.02,
+     "recovery": 0.614,
+     "removal": 0.233,
+     "setup": 0.091
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.012,
+     "recovery": 1.024,
+     "removal": 0.149,
+     "setup": 0.142
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.009,
+     "recovery": 1.272,
+     "removal": 0.124,
+     "setup": 0.152
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 334,
+  "groups": 334,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "ok": true,
+   "setup_ns": 0.091,
+   "hold_ns": 0.009,
+   "role_setup_ns": 4.891,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "none": "not_run"
+ },
+ "rtl": {
+  "files": 3,
+  "lines": 472,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 2720,
+  "files": 13
+ },
+ "time": {
+  "effective_min": 127,
+  "wall_min": 146
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "DECODE",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "FILTER",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "ILLEGAL",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "INDEX",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "GEN",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "SWITCH",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "VEL",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "REGS",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "LINT",
+   "core": false,
+   "state": "proven",
+   "check": "lint.errors == 0",
+   "check_zh": "lint.errors == 0"
+  },
+  {
+   "id": "TIMING",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.violations_count == 0; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.violations_count == 0；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_SIZE",
+   "core": true,
+   "state": "proven",
+   "check": "board_check.vector_groups_can_fail >= 300 (fixed)",
+   "check_zh": "board_check.vector_groups_can_fail >= 300（固定）"
+  },
+  {
+   "id": "BOARD_SPEED_SLOW",
+   "core": true,
+   "state": "proven",
+   "check": "board.board:BOARD_SPEED_SLOW == 'pass'; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.board:BOARD_SPEED_SLOW == 'pass'；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_SPEED_MID",
+   "core": true,
+   "state": "proven",
+   "check": "board.board:BOARD_SPEED_MID == 'pass'; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.board:BOARD_SPEED_MID == 'pass'；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_SPEED_FAST",
+   "core": true,
+   "state": "proven",
+   "check": "board.board:BOARD_SPEED_FAST == 'pass'; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.board:BOARD_SPEED_FAST == 'pass'；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_REVERSE",
+   "core": true,
+   "state": "proven",
+   "check": "board.board:BOARD_REVERSE == 'pass'; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.board:BOARD_REVERSE == 'pass'；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_GLITCH_FILTERED",
+   "core": true,
+   "state": "proven",
+   "check": "board.board:BOARD_GLITCH_FILTERED == 'pass'; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.board:BOARD_GLITCH_FILTERED == 'pass'；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_GLITCH_PASS",
+   "core": true,
+   "state": "proven",
+   "check": "board.board:BOARD_GLITCH_PASS == 'pass'; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.board:BOARD_GLITCH_PASS == 'pass'；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_ILLEGAL",
+   "core": true,
+   "state": "proven",
+   "check": "board.board:BOARD_ILLEGAL == 'pass'; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.board:BOARD_ILLEGAL == 'pass'；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_INDEX_CLR",
+   "core": true,
+   "state": "proven",
+   "check": "board.board:BOARD_INDEX_CLR == 'pass'; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.board:BOARD_INDEX_CLR == 'pass'；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_INDEX_NOCLR",
+   "core": true,
+   "state": "proven",
+   "check": "board.board:BOARD_INDEX_NOCLR == 'pass'; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.board:BOARD_INDEX_NOCLR == 'pass'；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_WRAP",
+   "core": true,
+   "state": "proven",
+   "check": "board.board:BOARD_WRAP == 'pass'; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.board:BOARD_WRAP == 'pass'；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_MANUAL",
+   "core": true,
+   "state": "proven",
+   "check": "board.board:BOARD_MANUAL == 'pass'; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.board:BOARD_MANUAL == 'pass'；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_REPLAY",
+   "core": false,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0; the rest at their defaults: spacing_cycles 16; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board_replay.vector_groups_not_passed == 0；其余条件取默认值：spacing_cycles 16；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

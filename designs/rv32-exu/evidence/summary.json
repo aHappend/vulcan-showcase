@@ -1,0 +1,234 @@
+{
+ "order": "20261225-58a312",
+ "slug": "rv32_exu",
+ "folder": "rv32-exu",
+ "name": {
+  "en": "RV32IM execute unit",
+  "zh": "RV32IM 执行单元"
+ },
+ "purpose": {
+  "en": "Register file plus RV32I ALU and M-extension ops, fed one instruction word at a time.",
+  "zh": "寄存器堆加 RV32I 运算和 M 扩展，主机逐条给指令字。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "medium",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 2007.7,
+  "regs": 2117,
+  "m20k": 0,
+  "dsp": 4,
+  "role_setup_ns": 1.83,
+  "role_hold_ns": 0.014,
+  "setup_ns": 0.09,
+  "hold_ns": 0.01,
+  "recovery_ns": 0.342,
+  "removal_ns": 0.148,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.038,
+     "recovery": 0.342,
+     "removal": 0.276,
+     "setup": 0.119
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.012,
+     "recovery": 0.639,
+     "removal": 0.265,
+     "setup": 0.09
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.013,
+     "recovery": 1.059,
+     "removal": 0.168,
+     "setup": 0.153
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.01,
+     "recovery": 1.273,
+     "removal": 0.148,
+     "setup": 0.163
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 50000,
+  "groups": 50000,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "ok": true,
+   "setup_ns": 0.09,
+   "hold_ns": 0.01,
+   "role_setup_ns": 1.83,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "mutants": 62,
+  "run": 62,
+  "caught": 59,
+  "undecided": 0,
+  "reruns": 0,
+  "alive": 3,
+  "note": {
+   "en": "The report does not judge them.",
+   "zh": "报告没有对它们下结论。"
+  }
+ },
+ "rtl": {
+  "files": 1,
+  "lines": 152,
+  "ip_files": 1,
+  "ip_lines": 342,
+  "ip_used": [
+   "rv_muldiv"
+  ],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 1536,
+  "files": 7
+ },
+ "time": {
+  "effective_min": 410,
+  "wall_min": 723
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "FUNC",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.instructions_checked:FUNC >= 100000 (fixed)",
+   "check_zh": "simulate.instructions_checked:FUNC >= 100000（固定）"
+  },
+  {
+   "id": "DIV_SPEC",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "REGS",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "ILLEGAL",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "STATUS",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_SCALE",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_passed >= 50000 (fixed); no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_passed >= 50000（固定）；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_IMAGE",
+   "core": true,
+   "state": "proven",
+   "check": "board.image_runs == True",
+   "check_zh": "board.image_runs == True"
+  },
+  {
+   "id": "REPLAY",
+   "core": false,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0 at spacing_cycles 128; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board_replay.vector_groups_not_passed == 0，条件 spacing_cycles 128；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "LINT",
+   "core": false,
+   "state": "proven",
+   "check": "lint.errors == 0",
+   "check_zh": "lint.errors == 0"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

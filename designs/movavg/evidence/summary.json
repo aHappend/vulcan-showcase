@@ -1,0 +1,225 @@
+{
+ "order": "20261226-4e85fc",
+ "slug": "movavg",
+ "folder": "movavg",
+ "name": {
+  "en": "Moving-average filter",
+  "zh": "滑动平均滤波器"
+ },
+ "purpose": {
+  "en": "Moving average over a host-set window.",
+  "zh": "窗口长度可设的滑动平均。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "small",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 502.5,
+  "regs": 1436,
+  "m20k": 4,
+  "dsp": 0,
+  "role_setup_ns": 5.863,
+  "role_hold_ns": 0.022,
+  "setup_ns": 0.105,
+  "hold_ns": 0.009,
+  "recovery_ns": 0.274,
+  "removal_ns": 0.101,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.039,
+     "recovery": 0.274,
+     "removal": 0.218,
+     "setup": 0.131
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.012,
+     "recovery": 0.579,
+     "removal": 0.156,
+     "setup": 0.105
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.013,
+     "recovery": 1.033,
+     "removal": 0.131,
+     "setup": 0.159
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.009,
+     "recovery": 1.25,
+     "removal": 0.101,
+     "setup": 0.169
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 1220,
+  "groups": 1220,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "ok": true,
+   "setup_ns": 0.105,
+   "hold_ns": 0.009,
+   "role_setup_ns": 5.863,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "mutants": 190,
+  "run": 190,
+  "caught": 184,
+  "undecided": 0,
+  "reruns": 0,
+  "alive": 6,
+  "note": {
+   "en": "4 are judged equivalent from the diff with no run. 2 change only the saturation of DROP_COUNT after 2^32 drops, which simulation cannot reach.",
+   "zh": "4 个根据 diff 推断等价，没有运行证明；2 个只改 DROP_COUNT 在 2^32 次丢弃时的饱和，仿真跑不到。"
+  }
+ },
+ "rtl": {
+  "files": 1,
+  "lines": 216,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 1811,
+  "files": 5
+ },
+ "time": {
+  "effective_min": 128,
+  "wall_min": 148
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "FUNC",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "WINDOW_CHANGE",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "CLEAR",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "OVERFLOW",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "NCFG",
+   "core": false,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "BACK_TO_BACK",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "REPLAY",
+   "core": false,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0; the rest at their defaults: spacing_cycles 16; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board_replay.vector_groups_not_passed == 0；其余条件取默认值：spacing_cycles 16；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_SIZE",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_passed >= 1200 (fixed); no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_passed >= 1200（固定）；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

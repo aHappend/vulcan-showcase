@@ -1,0 +1,202 @@
+{
+ "order": "20261225-79da8a",
+ "slug": "isqrt32",
+ "folder": "isqrt32",
+ "name": {
+  "en": "Integer square root",
+  "zh": "整数开平方"
+ },
+ "purpose": {
+  "en": "floor(√x) and the remainder for any 32-bit x.",
+  "zh": "对任意 32 位 x 求 floor(√x) 和余数。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "small",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 144.5,
+  "regs": 280,
+  "m20k": 0,
+  "dsp": 0,
+  "role_setup_ns": 6.076,
+  "role_hold_ns": 0.019,
+  "setup_ns": 0.105,
+  "hold_ns": 0.009,
+  "recovery_ns": 0.49,
+  "removal_ns": 0.139,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.038,
+     "recovery": 0.49,
+     "removal": 0.267,
+     "setup": 0.18
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.015,
+     "recovery": 0.682,
+     "removal": 0.252,
+     "setup": 0.105
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.014,
+     "recovery": 1.027,
+     "removal": 0.163,
+     "setup": 0.249
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.009,
+     "recovery": 1.279,
+     "removal": 0.139,
+     "setup": 0.235
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 62286,
+  "groups": 62286,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": false
+ },
+ "seeds": [
+  {
+   "seed": 2,
+   "ok": true,
+   "setup_ns": 0.105,
+   "hold_ns": 0.009,
+   "role_setup_ns": 6.076,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "none": "none_completed"
+ },
+ "rtl": {
+  "files": 1,
+  "lines": 114,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 895,
+  "files": 5
+ },
+ "time": {
+  "effective_min": 410,
+  "wall_min": 548
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "FUNC",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "STATUS",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "IGNORE",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "REGS",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "LINT",
+   "core": false,
+   "state": "proven",
+   "check": "lint.errors == 0",
+   "check_zh": "lint.errors == 0"
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_SCALE",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_passed >= 62000 (fixed); no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_passed >= 62000（固定）；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

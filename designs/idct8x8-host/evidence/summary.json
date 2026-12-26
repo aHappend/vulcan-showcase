@@ -1,0 +1,268 @@
+{
+ "order": "20261225-598a86",
+ "slug": "idct8x8_host",
+ "folder": "idct8x8-host",
+ "name": {
+  "en": "8×8 inverse DCT",
+  "zh": "8×8 二维反 DCT"
+ },
+ "purpose": {
+  "en": "JPEG inverse DCT accurate to IEEE 1180-1990.",
+  "zh": "JPEG 用反 DCT，精度满足 IEEE 1180-1990。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "medium",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 4509.7,
+  "regs": 7862,
+  "m20k": 0,
+  "dsp": 46,
+  "role_setup_ns": 4.252,
+  "role_hold_ns": 0.018,
+  "setup_ns": 0.105,
+  "hold_ns": 0.01,
+  "recovery_ns": 0.298,
+  "removal_ns": 0.139,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.037,
+     "recovery": 0.298,
+     "removal": 0.278,
+     "setup": 0.144
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.013,
+     "recovery": 0.456,
+     "removal": 0.265,
+     "setup": 0.105
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.012,
+     "recovery": 0.877,
+     "removal": 0.165,
+     "setup": 0.233
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.01,
+     "recovery": 1.171,
+     "removal": 0.139,
+     "setup": 0.234
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 60013,
+  "groups": 60013,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": false
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "ok": true,
+   "setup_ns": 0.086,
+   "hold_ns": 0.011,
+   "role_setup_ns": 4.118,
+   "delivered": false
+  },
+  {
+   "seed": 2,
+   "ok": true,
+   "setup_ns": 0.105,
+   "hold_ns": 0.01,
+   "role_setup_ns": 4.252,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "none": "none_completed"
+ },
+ "rtl": {
+  "files": 1,
+  "lines": 150,
+  "ip_files": 2,
+  "ip_lines": 189,
+  "ip_used": [
+   "idct8x8"
+  ],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 1300,
+  "files": 7
+ },
+ "time": {
+  "effective_min": 407,
+  "wall_min": 724
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "ACC_1180",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "SPECIAL",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "SAT",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "STREAM",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "FUNC_ANY",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "LINT",
+   "core": true,
+   "state": "proven",
+   "check": "lint.errors == 0",
+   "check_zh": "lint.errors == 0"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_SCALE",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_passed >= 60013 (fixed); no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_passed >= 60013（固定）；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_1180_PEAK",
+   "core": true,
+   "state": "proven",
+   "check": "compute.ieee1180_peak_max <= 1 (fixed)",
+   "check_zh": "compute.ieee1180_peak_max <= 1（固定）"
+  },
+  {
+   "id": "BOARD_1180_PMSE",
+   "core": true,
+   "state": "proven",
+   "check": "compute.ieee1180_pmse_max <= 0.06 (fixed)",
+   "check_zh": "compute.ieee1180_pmse_max <= 0.06（固定）"
+  },
+  {
+   "id": "BOARD_1180_OMSE",
+   "core": true,
+   "state": "proven",
+   "check": "compute.ieee1180_omse_max <= 0.02 (fixed)",
+   "check_zh": "compute.ieee1180_omse_max <= 0.02（固定）"
+  },
+  {
+   "id": "BOARD_1180_PME",
+   "core": true,
+   "state": "proven",
+   "check": "compute.ieee1180_pme_max <= 0.015 (fixed)",
+   "check_zh": "compute.ieee1180_pme_max <= 0.015（固定）"
+  },
+  {
+   "id": "BOARD_1180_OME",
+   "core": true,
+   "state": "proven",
+   "check": "compute.ieee1180_ome_max <= 0.0015 (fixed)",
+   "check_zh": "compute.ieee1180_ome_max <= 0.0015（固定）"
+  },
+  {
+   "id": "BOARD_SPECIAL_PEAK",
+   "core": true,
+   "state": "proven",
+   "check": "compute.special_peak_max <= 1 (fixed)",
+   "check_zh": "compute.special_peak_max <= 1（固定）"
+  },
+  {
+   "id": "BOARD_SPECIAL_ZERO",
+   "core": true,
+   "state": "proven",
+   "check": "compute.special_zero_nonzero == 0",
+   "check_zh": "compute.special_zero_nonzero == 0"
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

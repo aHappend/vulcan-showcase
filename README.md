@@ -23,6 +23,79 @@ Vulcan is a private, closed-source AI hardware-design engine. This repository is
 
 The LLM accelerators, the designs in section 2 and the chip fleet use the same FPGA device, Intel Arria 10 GX `10AX115N3F40E2SG`.
 
+
+
+
+
+
+
+<!-- vulcan9:begin -->
+## Vulcan 9 designs (December 2026)
+
+51 designs ordered with Vulcan 9 this week and ended, one page each with the RTL, the tests and where every number comes from. A design ordered more than once shows its latest delivered run. Only proven results are counted:
+
+- **46** passed on the board with identical signatures in all 3 runs;
+- **47** closed timing at all 4 corners in the full board image;
+- **9** also finished a sky130hd layout with detailed routing and 0 DRC violations; in 7 of them the delivered route still has max-slew or max-capacitance violations, counted on each page;
+- **4** have a requirement that was not met or not measured, and **32** have mutants not caught at delivery; both are listed below and on each page.
+
+| Design | Size | Shell | Board | Not met | Effective time |
+| :--- | :---: | :--- | :--- | :--- | ---: |
+| [8b/10b codec](designs/enc8b10b/) | medium | softreg | 1,595/1,595 groups × 3 runs, identical | 10 mutants not caught | 8 h 47 min |
+| [8×8 inverse DCT](designs/idct8x8-host/) | medium | softreg | 60,013/60,013 groups × 3 runs, identical | — | 6 h 47 min |
+| [AES-128 encryption](designs/aes128-enc/) | medium | softreg | 5,002/5,002 groups × 3 runs, identical | 5 mutants not caught | 10 h 41 min |
+| [DDR4 streaming int16 dot product](designs/ddr-stream/) | medium | ddr_stream | — | BOARD; BANDWIDTH | 5 h 10 min |
+| [Ethernet frame checker](designs/eth-frame-check/) | medium | softreg | 5,000/5,000 groups × 3 runs, identical | 9 mutants not caught | 6 h 3 min |
+| [Machine timer and interrupt controller](designs/irq-ctrl/) | medium | softreg | 6,000/6,000 groups × 3 runs, identical | 57 mutants not caught | 7 h 31 min |
+| [RV32IM execute unit](designs/rv32-exu/) | medium | softreg | 50,000/50,000 groups × 3 runs, identical | 3 mutants not caught | 6 h 50 min |
+| [SHA-256 hash](designs/sha256-host/) | medium | softreg | 506/506 groups × 3 runs, identical | 23 mutants not caught | 10 h 17 min |
+| [Sine and cosine unit](designs/sincos16/) | medium | softreg | 65,538/65,538 groups × 3 runs, identical | — | 6 h 34 min |
+| [SPI host controller](designs/spi-host/) | medium | softreg | 10,000/10,000 groups × 3 runs, identical | — | 6 h 8 min |
+| [Three-phase PWM with dead time](designs/pwm3-dt/) | medium | softreg | 1,001/1,001 groups × 3 runs, identical | — | 6 h 22 min |
+| [UART with CRC-16 frame checks](designs/uart-frame/) | medium | softreg | 48/48 groups × 3 runs, identical | — | 2 h 10 min |
+| [(72,64) SECDED codec](designs/secded64/) | small | softreg | 50,000/50,000 groups × 3 runs, identical | 9 mutants not caught | 6 h 52 min |
+| [16-entry masked CAM](designs/cam16/) | small | softreg | 32,000/32,000 groups × 3 runs, identical | — | 5 h 10 min |
+| [16×16 signed multiplier](designs/mul16s/) | small | — | — | — | 4 h 18 min |
+| [32-bit barrel shifter](designs/shifter32/) | small | softreg | 14,368/14,368 groups × 3 runs, identical | 4 mutants not caught | – |
+| [32-bit GCD unit](designs/gcd32/) | small | softreg | 50,000/50,000 groups × 3 runs, identical | ASIC_SS; 5 mutants not caught | 2 h 36 min |
+| [4-way arbiter, formally proved](designs/rr4/) | small | — | — | 1 mutants not caught | 23 min |
+| [64-bit bit-manipulation unit](designs/bitcount/) | small | softreg | 30,230/30,230 groups × 3 runs, identical | — | 4 h 58 min |
+| [64×512 synchronous FIFO](designs/sync-fifo/) | small | softreg | 6,482/6,482 groups × 3 runs, identical | 2 mutants not caught | 1 h 50 min |
+| [8-channel PWM and timer bank](designs/pwm-bank/) | small | softreg | 1,040/1,040 groups × 3 runs, identical | 5 mutants not caught | 1 h 55 min |
+| [8-input sorting network](designs/sort8/) | small | softreg | 32,000/32,000 groups × 3 runs, identical | — | 6 h 7 min |
+| [8-way tree pseudo-LRU](designs/plru8/) | small | softreg | 11,623/11,623 groups × 3 runs, identical | 3 mutants not caught | 2 h 39 min |
+| [Base64 codec](designs/base64/) | small | softreg | 1,200/1,200 groups × 3 runs, identical | 31 mutants not caught | 2 h 15 min |
+| [Binary/BCD converter](designs/bcd-conv/) | small | softreg | 42,919/42,919 groups × 3 runs, identical | — | 6 h 19 min |
+| [Biquad IIR filter](designs/biquad/) | small | softreg | 64/64 groups × 3 runs, identical | 11 mutants not caught | 6 h 25 min |
+| [Byte histogram](designs/histogram/) | small | softreg | 14/14 groups × 3 runs, identical | 5 mutants not caught | 6 h 15 min |
+| [COBS codec](designs/cobs/) | small | softreg | 3,557/3,557 groups × 3 runs, identical | 16 mutants not caught | 6 h 20 min |
+| [CRC-32 stream unit](designs/crc32-stream/) | small | softreg | 100/100 groups × 3 runs, identical | 4 mutants not caught | 1 h 34 min |
+| [Frequency meter](designs/freq-meter/) | small | softreg | 563/563 groups × 3 runs, identical | — | 6 h 30 min |
+| [Gray-code converter and counter](designs/gray-conv/) | small | softreg | 42,401/42,401 groups × 3 runs, identical | 1 mutants not caught | 4 h 8 min |
+| [Half-precision float unit](designs/fp16-unit/) | small | softreg | 102,717/102,717 groups × 3 runs, identical | 54 mutants not caught | – |
+| [INT8 dot product, 8 lanes](designs/int8-dot8/) | small | softreg | 2,500/2,500 groups × 3 runs, identical | 5 mutants not caught | 8 h 1 min |
+| [Integer square root](designs/isqrt32/) | small | softreg | 62,286/62,286 groups × 3 runs, identical | — | 6 h 50 min |
+| [Machine-mode CSRs and traps](designs/csr-m/) | small | — | — | 4 mutants not caught | 5 h 7 min |
+| [Manchester codec](designs/manchester/) | small | softreg | 501/501 groups × 3 runs, identical | 3 mutants not caught | 3 h 8 min |
+| [Moving-average filter](designs/movavg/) | small | softreg | 1,220/1,220 groups × 3 runs, identical | 6 mutants not caught | 2 h 8 min |
+| [Multiply-accumulate bank](designs/mac-bank/) | small | softreg | 10/10 groups × 3 runs, identical | 12 mutants not caught | 5 h 17 min |
+| [MurmurHash3](designs/murmur3/) | small | softreg | 5,386/5,386 groups × 3 runs, identical | 15 mutants not caught | 1 h 42 min |
+| [PackBits codec](designs/packbits/) | small | softreg | 1,060/1,060 groups × 3 runs, identical | — | 2 h 9 min |
+| [PRBS generator and checker](designs/prbs-gen/) | small | softreg | 1,068/1,068 groups × 3 runs, identical | 14 mutants not caught | 2 h 57 min |
+| [Quadrature encoder interface](designs/quad-dec/) | small | softreg | 334/334 groups × 3 runs, identical | — | 2 h 7 min |
+| [Real-time clock and calendar](designs/rtc-cal/) | small | softreg | 5,105/5,105 groups × 3 runs, identical | — | 4 h 31 min |
+| [RISC-V M-extension unit](designs/muldiv32/) | small | softreg | 30,200/30,200 groups × 3 runs, identical | — | 8 h 18 min |
+| [RISC-V register file](designs/regfile32/) | small | — | — | FMAX; 2 mutants not caught | 6 h 17 min |
+| [Round-robin arbiter](designs/rr-arbiter/) | small | softreg | 3,200/3,200 groups × 3 runs, identical | 4 mutants not caught | 1 h 33 min |
+| [RV32C instruction expander](designs/rvc-expand/) | small | softreg | 65,536/65,536 groups × 3 runs, identical | 26 mutants not caught | 9 h 27 min |
+| [RV32I ALU](designs/alu32/) | small | softreg | 100,000/100,000 groups × 3 runs, identical | ASIC_SS; 8 mutants not caught | 10 h 19 min |
+| [Timer and watchdog](designs/wdt-timer/) | small | softreg | 6,524/6,524 groups × 3 runs, identical | — | 5 h 48 min |
+| [Weighted round-robin arbiter](designs/wrr-arb/) | small | softreg | 304/304 groups × 3 runs, identical | 30 mutants not caught | 1 h 41 min |
+| [XTEA cipher](designs/xtea/) | small | softreg | 40,020/40,020 groups × 3 runs, identical | — | 5 h 20 min |
+
+Effective time counts the minutes in which a job of the order was running or a model session was working; waiting for answers, queues and outages are left out.
+<!-- vulcan9:end -->
+
 ## What's new (December 2026)
 
 12 designs passed on the board with the newest Vulcan 7 development line (DEV data: development runs, not evaluation results): 6 new designs and 6 earlier designs built again. Each closed 4-corner post-fit timing in the full board image, every board check passed in each of 3 repeated runs, and 10 of the 12 runs needed no human input.

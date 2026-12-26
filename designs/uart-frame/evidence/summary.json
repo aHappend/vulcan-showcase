@@ -1,0 +1,230 @@
+{
+ "order": "20261226-4cc0ba",
+ "slug": "uart_frame",
+ "folder": "uart-frame",
+ "name": {
+  "en": "UART with CRC-16 frame checks",
+  "zh": "串口帧收发与 CRC 检查"
+ },
+ "purpose": {
+  "en": "8N1 UART, 64-byte receive buffer and CRC-16/CCITT-FALSE frame checks, tested in loopback.",
+  "zh": "8N1 串口，64 字节接收缓冲，按 CRC-16/CCITT-FALSE 检查帧，回环测试。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "medium",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 418.6,
+  "regs": 632,
+  "m20k": 2,
+  "dsp": 0,
+  "role_setup_ns": 6.556,
+  "role_hold_ns": 0.016,
+  "setup_ns": 0.058,
+  "hold_ns": 0.01,
+  "recovery_ns": 0.341,
+  "removal_ns": 0.141,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.041,
+     "recovery": 0.341,
+     "removal": 0.266,
+     "setup": 0.058
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.015,
+     "recovery": 0.482,
+     "removal": 0.266,
+     "setup": 0.067
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.013,
+     "recovery": 0.901,
+     "removal": 0.16,
+     "setup": 0.086
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.01,
+     "recovery": 1.162,
+     "removal": 0.141,
+     "setup": 0.117
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 48,
+  "groups": 48,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": false
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "ok": true,
+   "setup_ns": 0.058,
+   "hold_ns": 0.01,
+   "role_setup_ns": 6.556,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "none": "not_run"
+ },
+ "rtl": {
+  "files": 3,
+  "lines": 487,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 1866,
+  "files": 6
+ },
+ "time": {
+  "effective_min": 130,
+  "wall_min": 148
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "TX_LINE",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.test:TX_LINE == 'pass' on unit u_core; the rest at their defaults: tests not given",
+   "check_zh": "simulate.test:TX_LINE == 'pass'，在单元 u_core 上；其余条件取默认值：tests 不指定"
+  },
+  {
+   "id": "DIV_REG",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "RX_LINE",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.test:RX_LINE == 'pass' on unit u_core; the rest at their defaults: tests not given",
+   "check_zh": "simulate.test:RX_LINE == 'pass'，在单元 u_core 上；其余条件取默认值：tests 不指定"
+  },
+  {
+   "id": "RX_TOL",
+   "core": false,
+   "state": "proven",
+   "check": "simulate.test:RX_TOL == 'pass' on unit u_core; the rest at their defaults: tests not given",
+   "check_zh": "simulate.test:RX_TOL == 'pass'，在单元 u_core 上；其余条件取默认值：tests 不指定"
+  },
+  {
+   "id": "RX_BUF",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "FRAME",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "FERR",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "LOOPBACK",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "REF",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0 on longspeak-a10; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0，在 longspeak-a10 上；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "LINT",
+   "core": false,
+   "state": "proven",
+   "check": "lint.errors == 0",
+   "check_zh": "lint.errors == 0"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

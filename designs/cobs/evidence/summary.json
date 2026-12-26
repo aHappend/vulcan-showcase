@@ -1,0 +1,213 @@
+{
+ "order": "20261225-760a46",
+ "slug": "cobs",
+ "folder": "cobs",
+ "name": {
+  "en": "COBS codec",
+  "zh": "COBS 编解码"
+ },
+ "purpose": {
+  "en": "Consistent Overhead Byte Stuffing for packets of 1 to 1,024 bytes.",
+  "zh": "COBS 字节填充编解码，包长 1 到 1,024 字节。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "small",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 1058.3,
+  "regs": 1495,
+  "m20k": 11,
+  "dsp": 0,
+  "role_setup_ns": 4.703,
+  "role_hold_ns": 0.019,
+  "setup_ns": 0.089,
+  "hold_ns": 0.008,
+  "recovery_ns": 0.344,
+  "removal_ns": 0.14,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.038,
+     "recovery": 0.344,
+     "removal": 0.278,
+     "setup": 0.089
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.013,
+     "recovery": 0.577,
+     "removal": 0.268,
+     "setup": 0.105
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.012,
+     "recovery": 0.913,
+     "removal": 0.16,
+     "setup": 0.179
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.008,
+     "recovery": 1.212,
+     "removal": 0.14,
+     "setup": 0.187
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 3557,
+  "groups": 3557,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "ok": true,
+   "setup_ns": 0.089,
+   "hold_ns": 0.008,
+   "role_setup_ns": 4.703,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "mutants": 258,
+  "run": 150,
+  "caught": 134,
+  "undecided": 0,
+  "reruns": 0,
+  "alive": 16,
+  "note": {
+   "en": "Sorted by diff in the report: 4 are a same-edge bypass for a read and write of one word while busy, 6 only move the time busy clears, and 6 are reset branches or changes that look equivalent. The contract asks for none of these behaviours.",
+   "zh": "报告按 diff 分了类：4 个是 busy 期间读写同一个字的同沿旁路，6 个只改了 busy 清 0 的时刻，其余 6 个是复位分支或看来等价的改动。这些行为合同都没有要求。"
+  }
+ },
+ "rtl": {
+  "files": 3,
+  "lines": 418,
+  "ip_files": 2,
+  "ip_lines": 199,
+  "ip_used": [
+   "cobs_codec"
+  ],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 1808,
+  "files": 6
+ },
+ "time": {
+  "effective_min": 380,
+  "wall_min": 541
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "ENC",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "LOOP",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "DEC_DIRECT",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "ERR",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0 on longspeak-a10; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0，在 longspeak-a10 上；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "REPLAY",
+   "core": false,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0; the rest at their defaults: spacing_cycles 16; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board_replay.vector_groups_not_passed == 0；其余条件取默认值：spacing_cycles 16；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "LINT",
+   "core": false,
+   "state": "proven",
+   "check": "lint.errors == 0",
+   "check_zh": "lint.errors == 0"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

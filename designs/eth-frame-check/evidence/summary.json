@@ -1,0 +1,218 @@
+{
+ "order": "20261225-907b29",
+ "slug": "eth_frame_check",
+ "folder": "eth-frame-check",
+ "name": {
+  "en": "Ethernet frame checker",
+  "zh": "以太网帧检查"
+ },
+ "purpose": {
+  "en": "IEEE 802.3 FCS and length checks with per-class frame counters.",
+  "zh": "按 IEEE 802.3 检查 FCS 和帧长，分类计数。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "medium",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 510.5,
+  "regs": 734,
+  "m20k": 0,
+  "dsp": 0,
+  "role_setup_ns": 2.962,
+  "role_hold_ns": 0.019,
+  "setup_ns": 0.105,
+  "hold_ns": 0.01,
+  "recovery_ns": 0.391,
+  "removal_ns": 0.129,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.036,
+     "recovery": 0.391,
+     "removal": 0.278,
+     "setup": 0.156
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.013,
+     "recovery": 0.495,
+     "removal": 0.265,
+     "setup": 0.105
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.012,
+     "recovery": 0.912,
+     "removal": 0.157,
+     "setup": 0.263
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.01,
+     "recovery": 1.155,
+     "removal": 0.129,
+     "setup": 0.256
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 5000,
+  "groups": 5000,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 2,
+   "ok": true,
+   "setup_ns": 0.105,
+   "hold_ns": 0.01,
+   "role_setup_ns": 2.962,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "mutants": 121,
+  "run": 121,
+  "caught": 112,
+  "undecided": 0,
+  "reruns": 2,
+  "alive": 9,
+  "note": {
+   "en": "The report states that mutant 106 is not equivalent, so that case is untested. It does not judge the others.",
+   "zh": "报告写明 106 号不等价，也就是这一处没有测到；其余的没有说明。"
+  }
+ },
+ "rtl": {
+  "files": 1,
+  "lines": 171,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 1306,
+  "files": 5
+ },
+ "time": {
+  "effective_min": 363,
+  "wall_min": 549
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "FUNC",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.frames_checked:FUNC >= 10000 (fixed)",
+   "check_zh": "simulate.frames_checked:FUNC >= 10000（固定）"
+  },
+  {
+   "id": "BOUNDARY",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.frames_checked:BOUNDARY >= 420 (fixed)",
+   "check_zh": "simulate.frames_checked:BOUNDARY >= 420（固定）"
+  },
+  {
+   "id": "CLEAR",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "REGMAP",
+   "core": false,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "LINT",
+   "core": true,
+   "state": "proven",
+   "check": "lint.errors == 0",
+   "check_zh": "lint.errors == 0"
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "REPLAY",
+   "core": false,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0; the rest at their defaults: spacing_cycles 16; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board_replay.vector_groups_not_passed == 0；其余条件取默认值：spacing_cycles 16；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0 on longspeak-a10; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0，在 longspeak-a10 上；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_FRAMES",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_passed >= 5000 (fixed) on longspeak-a10; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_passed >= 5000（固定），在 longspeak-a10 上；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

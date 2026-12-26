@@ -1,0 +1,232 @@
+{
+ "order": "20261226-3b74ef",
+ "slug": "wrr_arb",
+ "folder": "wrr-arb",
+ "name": {
+  "en": "Weighted round-robin arbiter",
+  "zh": "加权轮询仲裁器"
+ },
+ "purpose": {
+  "en": "Eight ports with 4-bit weights; grants replayed and checked beat by beat.",
+  "zh": "8 路、4 位权重，授权序列逐拍回放并核对。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "small",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 282.5,
+  "regs": 583,
+  "m20k": 4,
+  "dsp": 0,
+  "role_setup_ns": 5.959,
+  "role_hold_ns": 0.015,
+  "setup_ns": 0.105,
+  "hold_ns": 0.004,
+  "recovery_ns": 0.304,
+  "removal_ns": 0.144,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.041,
+     "recovery": 0.304,
+     "removal": 0.282,
+     "setup": 0.145
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.004,
+     "recovery": 0.455,
+     "removal": 0.276,
+     "setup": 0.105
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.01,
+     "recovery": 0.831,
+     "removal": 0.164,
+     "setup": 0.161
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.008,
+     "recovery": 1.101,
+     "removal": 0.144,
+     "setup": 0.168
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 304,
+  "groups": 304,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "ok": true,
+   "setup_ns": 0.105,
+   "hold_ns": 0.004,
+   "role_setup_ns": 5.959,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "mutants": 140,
+  "run": 140,
+  "caught": 110,
+  "undecided": 0,
+  "reruns": 0,
+  "alive": 30,
+  "note": {
+   "en": "Each was reviewed. The ones that change a port change only reg_rdata while reg_rvalid is 0, which the spec leaves open.",
+   "zh": "逐个看过：在端口上看得到差异的，都只改 reg_rvalid 为 0 时的 reg_rdata，这是 spec 不规定的。"
+  }
+ },
+ "rtl": {
+  "files": 2,
+  "lines": 216,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 1485,
+  "files": 9
+ },
+ "time": {
+  "effective_min": 101,
+  "wall_min": 104
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "FUNC",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.beats_checked:FUNC >= 1000000 (fixed)",
+   "check_zh": "simulate.beats_checked:FUNC >= 1000000（固定）"
+  },
+  {
+   "id": "CORNER",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "ONEHOT",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "RATE",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.overhead_cycles:RATE <= 16 (fixed)",
+   "check_zh": "simulate.overhead_cycles:RATE <= 16（固定）"
+  },
+  {
+   "id": "REGS",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "LINT",
+   "core": false,
+   "state": "proven",
+   "check": "lint.errors == 0",
+   "check_zh": "lint.errors == 0"
+  },
+  {
+   "id": "TIMING",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.violations_count == 0; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.violations_count == 0；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_ROLE",
+   "core": false,
+   "state": "proven",
+   "check": "full_build.role_worst_setup_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.role_worst_setup_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "REPLAY",
+   "core": true,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0; the rest at their defaults: spacing_cycles 16; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board_replay.vector_groups_not_passed == 0；其余条件取默认值：spacing_cycles 16；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_ALLREQ",
+   "core": true,
+   "state": "proven",
+   "check": "board.board:BOARD_ALLREQ == 'pass'; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.board:BOARD_ALLREQ == 'pass'；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_SINGLE",
+   "core": true,
+   "state": "proven",
+   "check": "board.board:BOARD_SINGLE == 'pass'; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.board:BOARD_SINGLE == 'pass'；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_ZERO",
+   "core": true,
+   "state": "proven",
+   "check": "board.board:BOARD_ZERO == 'pass'; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.board:BOARD_ZERO == 'pass'；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_SIZE",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_passed >= 270 (fixed); no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_passed >= 270（固定）；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

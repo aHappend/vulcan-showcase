@@ -1,0 +1,163 @@
+{
+ "order": "20261225-71936e",
+ "slug": "mul16s",
+ "folder": "mul16s",
+ "name": {
+  "en": "16×16 signed multiplier",
+  "zh": "16×16 有符号乘法器"
+ },
+ "purpose": {
+  "en": "Pipelined signed multiplier, one result per clock, through sky130hd place and route.",
+  "zh": "流水线有符号乘法器，每拍出一个结果，完成 sky130hd 布局布线。"
+ },
+ "result": "completed",
+ "ended": "2026-12-25",
+ "scope": "compile",
+ "reached": [
+  {
+   "target": "sky130hd",
+   "level": "compile",
+   "said": "place and route, the routed design's timing and power",
+   "said_zh": "布局布线，布线后的时序与功耗"
+  }
+ ],
+ "size": "small",
+ "asic": {
+  "corner": "tt_025C_1v80",
+  "corner_arg": "tt",
+  "clock_ns": 5.0,
+  "area_um2": 16115.45600000014,
+  "cells": 1468,
+  "setup_ns": 3.007439715720725,
+  "hold_ns": 0.32437653481398604,
+  "drc": 0,
+  "route": "detailed",
+  "power_mw": 10.479236952960491,
+  "fmax_mhz": 501.867,
+  "slew_viol": 0,
+  "cap_viol": 0,
+  "fanout_viol": 0,
+  "fmax_state": "proven"
+ },
+ "mutation": {
+  "mutants": 1626,
+  "run": 1626,
+  "caught": 1626,
+  "undecided": 0,
+  "reruns": 0,
+  "alive": 0
+ },
+ "rtl": {
+  "files": 1,
+  "lines": 2558,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 991,
+  "files": 7
+ },
+ "time": {
+  "effective_min": 258,
+  "wall_min": 715
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "FUNC_EDGE",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "FUNC_RANDOM",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "FUNC_STREAM",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "LATENCY",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.latency_cycles:LATENCY <= 4 (fixed)",
+   "check_zh": "simulate.latency_cycles:LATENCY <= 4（固定）"
+  },
+  {
+   "id": "FMAX",
+   "core": true,
+   "state": "proven",
+   "check": "asic_flow.fmax_ports_mhz >= 200 (may be lowered to 100) at clocks {\"clk\": 10}; corner \"tt\"; route \"detailed\" on sky130hd; the rest at their defaults: virtual_clock_ns not given; io_delay 0.2; library \"sky130_fd_sc_hd\" (its target's); any value of adder, multiplier, utilization, aspect counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "asic_flow.fmax_ports_mhz >= 200（可降至 100），条件 clocks {\"clk\": 10}; corner \"tt\"; route \"detailed\"，在 sky130hd 上；其余条件取默认值：virtual_clock_ns 不指定; io_delay 0.2; library \"sky130_fd_sc_hd\"（取目标的）；adder, multiplier, utilization, aspect 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "asic_flow.worst_hold_slack_ns >= 0 (fixed) at clocks {\"clk\": 10}; corner \"tt\"; route \"detailed\" on sky130hd; the rest at their defaults: virtual_clock_ns not given; io_delay 0.2; library \"sky130_fd_sc_hd\" (its target's); any value of adder, multiplier, utilization, aspect counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "asic_flow.worst_hold_slack_ns >= 0（固定），条件 clocks {\"clk\": 10}; corner \"tt\"; route \"detailed\"，在 sky130hd 上；其余条件取默认值：virtual_clock_ns 不指定; io_delay 0.2; library \"sky130_fd_sc_hd\"（取目标的）；adder, multiplier, utilization, aspect 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "DRC",
+   "core": true,
+   "state": "proven",
+   "check": "asic_flow.drc_violations == 0 at clocks {\"clk\": 10}; corner \"tt\"; route \"detailed\" on sky130hd; the rest at their defaults: virtual_clock_ns not given; io_delay 0.2; library \"sky130_fd_sc_hd\" (its target's); any value of adder, multiplier, utilization, aspect counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "asic_flow.drc_violations == 0，条件 clocks {\"clk\": 10}; corner \"tt\"; route \"detailed\"，在 sky130hd 上；其余条件取默认值：virtual_clock_ns 不指定; io_delay 0.2; library \"sky130_fd_sc_hd\"（取目标的）；adder, multiplier, utilization, aspect 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "AREA",
+   "core": true,
+   "state": "proven",
+   "check": "asic_flow.area_um2 > 0 (fixed) at clocks {\"clk\": 10}; corner \"tt\"; route \"detailed\" on sky130hd; the rest at their defaults: virtual_clock_ns not given; io_delay 0.2; library \"sky130_fd_sc_hd\" (its target's); any value of adder, multiplier, utilization, aspect counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "asic_flow.area_um2 > 0（固定），条件 clocks {\"clk\": 10}; corner \"tt\"; route \"detailed\"，在 sky130hd 上；其余条件取默认值：virtual_clock_ns 不指定; io_delay 0.2; library \"sky130_fd_sc_hd\"（取目标的）；adder, multiplier, utilization, aspect 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "POWER",
+   "core": true,
+   "state": "proven",
+   "check": "asic_power.energy_per_mults_j > 0 (fixed) on sky130hd",
+   "check_zh": "asic_power.energy_per_mults_j > 0（固定），在 sky130hd 上"
+  },
+  {
+   "id": "POWER_VECTORLESS",
+   "core": false,
+   "state": "proven",
+   "check": "asic_flow.power_total_w > 0 (fixed) at clocks {\"clk\": 10}; corner \"tt\"; route \"detailed\" on sky130hd; the rest at their defaults: virtual_clock_ns not given; io_delay 0.2; library \"sky130_fd_sc_hd\" (its target's); any value of adder, multiplier, utilization, aspect counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "asic_flow.power_total_w > 0（固定），条件 clocks {\"clk\": 10}; corner \"tt\"; route \"detailed\"，在 sky130hd 上；其余条件取默认值：virtual_clock_ns 不指定; io_delay 0.2; library \"sky130_fd_sc_hd\"（取目标的）；adder, multiplier, utilization, aspect 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "FMAX_SS",
+   "core": false,
+   "state": "proven",
+   "check": "asic_flow.fmax_ports_mhz > 0 (fixed) at clocks {\"clk\": 10}; corner \"ss\"; route \"global\" on sky130hd; the rest at their defaults: virtual_clock_ns not given; io_delay 0.2; library \"sky130_fd_sc_hd\" (its target's); any value of adder, multiplier, utilization, aspect counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "asic_flow.fmax_ports_mhz > 0（固定），条件 clocks {\"clk\": 10}; corner \"ss\"; route \"global\"，在 sky130hd 上；其余条件取默认值：virtual_clock_ns 不指定; io_delay 0.2; library \"sky130_fd_sc_hd\"（取目标的）；adder, multiplier, utilization, aspect 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "POWER_SS",
+   "core": false,
+   "state": "proven",
+   "check": "asic_flow.power_total_w > 0 (fixed) at clocks {\"clk\": 10}; corner \"ss\"; route \"global\" on sky130hd; the rest at their defaults: virtual_clock_ns not given; io_delay 0.2; library \"sky130_fd_sc_hd\" (its target's); any value of adder, multiplier, utilization, aspect counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "asic_flow.power_total_w > 0（固定），条件 clocks {\"clk\": 10}; corner \"ss\"; route \"global\"，在 sky130hd 上；其余条件取默认值：virtual_clock_ns 不指定; io_delay 0.2; library \"sky130_fd_sc_hd\"（取目标的）；adder, multiplier, utilization, aspect 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "LINT",
+   "core": false,
+   "state": "proven",
+   "check": "lint.errors == 0",
+   "check_zh": "lint.errors == 0"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

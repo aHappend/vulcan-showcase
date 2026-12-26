@@ -1,0 +1,232 @@
+{
+ "order": "20261225-5e7fc8",
+ "slug": "crc32_stream",
+ "folder": "crc32-stream",
+ "name": {
+  "en": "CRC-32 stream unit",
+  "zh": "CRC-32 流式单元"
+ },
+ "purpose": {
+  "en": "IEEE 802.3 CRC-32 over 64-bit words, with a partial last word.",
+  "zh": "按 IEEE 802.3 计算 CRC-32，每次 64 位，帧尾可不足 8 字节。"
+ },
+ "result": "completed",
+ "ended": "2026-12-25",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "small",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 352.8,
+  "regs": 296,
+  "m20k": 0,
+  "dsp": 0,
+  "role_setup_ns": 1.798,
+  "role_hold_ns": 0.029,
+  "setup_ns": 0.068,
+  "hold_ns": 0.009,
+  "recovery_ns": 0.308,
+  "removal_ns": 0.099,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.035,
+     "recovery": 0.308,
+     "removal": 0.245,
+     "setup": 0.085
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.011,
+     "recovery": 0.542,
+     "removal": 0.229,
+     "setup": 0.068
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.013,
+     "recovery": 0.93,
+     "removal": 0.128,
+     "setup": 0.106
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.009,
+     "recovery": 1.174,
+     "removal": 0.099,
+     "setup": 0.122
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 100,
+  "groups": 100,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "ok": true,
+   "setup_ns": 0.068,
+   "hold_ns": 0.009,
+   "role_setup_ns": 1.798,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "mutants": 75,
+  "run": 75,
+  "caught": 71,
+  "undecided": 0,
+  "reruns": 1,
+  "alive": 4,
+  "note": {
+   "en": "The report does not judge them.",
+   "zh": "报告没有对它们下结论。"
+  }
+ },
+ "rtl": {
+  "files": 1,
+  "lines": 109,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 923,
+  "files": 4
+ },
+ "time": {
+  "effective_min": 94,
+  "wall_min": 130
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "FUNC_FRAMES",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "MID_FRAME",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "B2B",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "LAST_BYTES",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "REGS",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "RESET",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "LINT",
+   "core": true,
+   "state": "proven",
+   "check": "lint.errors == 0",
+   "check_zh": "lint.errors == 0"
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed) on longspeak-a10",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定），在 longspeak-a10 上"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed) on longspeak-a10",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定），在 longspeak-a10 上"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed) on longspeak-a10",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定），在 longspeak-a10 上"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed) on longspeak-a10",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定），在 longspeak-a10 上"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0 on longspeak-a10",
+   "check_zh": "board.vector_groups_not_passed == 0，在 longspeak-a10 上"
+  },
+  {
+   "id": "BOARD_SIZE",
+   "core": true,
+   "state": "proven",
+   "check": "board_check.vector_groups >= 100 (fixed)",
+   "check_zh": "board_check.vector_groups >= 100（固定）"
+  },
+  {
+   "id": "BOARD_REPLAY",
+   "core": false,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0",
+   "check_zh": "board_replay.vector_groups_not_passed == 0"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

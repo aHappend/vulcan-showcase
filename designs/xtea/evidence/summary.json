@@ -1,0 +1,188 @@
+{
+ "order": "20261225-91d514",
+ "slug": "xtea",
+ "folder": "xtea",
+ "name": {
+  "en": "XTEA cipher",
+  "zh": "XTEA 分组密码"
+ },
+ "purpose": {
+  "en": "32-round XTEA, 128-bit key, encrypt and decrypt.",
+  "zh": "32 轮 XTEA，128 位密钥，可加密也可解密。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "small",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 366.8,
+  "regs": 646,
+  "m20k": 0,
+  "dsp": 0,
+  "role_setup_ns": 4.379,
+  "role_hold_ns": 0.012,
+  "setup_ns": 0.1,
+  "hold_ns": 0.01,
+  "recovery_ns": 0.459,
+  "removal_ns": 0.148,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.037,
+     "recovery": 0.459,
+     "removal": 0.288,
+     "setup": 0.134
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.031,
+     "recovery": 0.593,
+     "removal": 0.277,
+     "setup": 0.1
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.012,
+     "recovery": 0.981,
+     "removal": 0.165,
+     "setup": 0.166
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.01,
+     "recovery": 1.227,
+     "removal": 0.148,
+     "setup": 0.176
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 40020,
+  "groups": 40020,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": false
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "ok": true,
+   "setup_ns": 0.1,
+   "hold_ns": 0.01,
+   "role_setup_ns": 4.379,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "none": "not_run"
+ },
+ "rtl": {
+  "files": 1,
+  "lines": 115,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 836,
+  "files": 5
+ },
+ "time": {
+  "effective_min": 320,
+  "wall_min": 474
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "KAT",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "FUNC",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.ops_checked:FUNC >= 20000 (fixed)",
+   "check_zh": "simulate.ops_checked:FUNC >= 20000（固定）"
+  },
+  {
+   "id": "STATUS",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_SCALE",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_passed >= 40020 (fixed); no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_passed >= 40020（固定）；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

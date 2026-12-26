@@ -1,0 +1,211 @@
+{
+ "order": "20261225-4c2d56",
+ "slug": "sort8",
+ "folder": "sort8",
+ "name": {
+  "en": "8-input sorting network",
+  "zh": "8 数排序网络"
+ },
+ "purpose": {
+  "en": "Stable sort of eight 16-bit values, signed or unsigned, with original positions.",
+  "zh": "8 个 16 位数稳定排序，支持有无符号，并给出原位置。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "small",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 1033.4,
+  "regs": 2144,
+  "m20k": 0,
+  "dsp": 0,
+  "role_setup_ns": 6.313,
+  "role_hold_ns": 0.023,
+  "setup_ns": 0.105,
+  "hold_ns": 0.01,
+  "recovery_ns": 0.372,
+  "removal_ns": 0.14,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.036,
+     "recovery": 0.372,
+     "removal": 0.283,
+     "setup": 0.185
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.02,
+     "recovery": 0.525,
+     "removal": 0.274,
+     "setup": 0.105
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.012,
+     "recovery": 0.902,
+     "removal": 0.17,
+     "setup": 0.238
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.01,
+     "recovery": 1.159,
+     "removal": 0.14,
+     "setup": 0.219
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 32000,
+  "groups": 32000,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 2,
+   "ok": true,
+   "setup_ns": 0.105,
+   "hold_ns": 0.01,
+   "role_setup_ns": 6.313,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "none": "not_run"
+ },
+ "rtl": {
+  "files": 1,
+  "lines": 142,
+  "ip_files": 1,
+  "ip_lines": 202,
+  "ip_used": [
+   "sort_network"
+  ],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 1164,
+  "files": 6
+ },
+ "time": {
+  "effective_min": 367,
+  "wall_min": 548
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "FUNC",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.sorts_checked:FUNC >= 10000 (fixed)",
+   "check_zh": "simulate.sorts_checked:FUNC >= 10000（固定）"
+  },
+  {
+   "id": "STABLE",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "BUS",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "LINT",
+   "core": false,
+   "state": "proven",
+   "check": "lint.errors == 0",
+   "check_zh": "lint.errors == 0"
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_COUNT",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_passed >= 30000 (fixed); no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_passed >= 30000（固定）；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_IMAGE",
+   "core": true,
+   "state": "proven",
+   "check": "board.image_runs == True",
+   "check_zh": "board.image_runs == True"
+  },
+  {
+   "id": "REPLAY",
+   "core": false,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0; the rest at their defaults: spacing_cycles 16; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board_replay.vector_groups_not_passed == 0；其余条件取默认值：spacing_cycles 16；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

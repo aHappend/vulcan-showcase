@@ -1,0 +1,181 @@
+{
+ "order": "20261225-679b48",
+ "slug": "bitcount",
+ "folder": "bitcount",
+ "name": {
+  "en": "64-bit bit-manipulation unit",
+  "zh": "64 位位运算单元"
+ },
+ "purpose": {
+  "en": "Popcount, leading and trailing zeros, lowest set bit, bit and byte reversal.",
+  "zh": "1 的个数、前导与末尾 0、最低位 1、按位与按字节反转。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "small",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 369.9,
+  "regs": 518,
+  "m20k": 0,
+  "dsp": 0,
+  "role_setup_ns": 6.283,
+  "role_hold_ns": 0.024,
+  "setup_ns": 0.105,
+  "hold_ns": 0.01,
+  "recovery_ns": 0.313,
+  "removal_ns": 0.147,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.039,
+     "recovery": 0.313,
+     "removal": 0.276,
+     "setup": 0.184
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.021,
+     "recovery": 0.437,
+     "removal": 0.272,
+     "setup": 0.105
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.012,
+     "recovery": 0.817,
+     "removal": 0.171,
+     "setup": 0.205
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.01,
+     "recovery": 1.081,
+     "removal": 0.147,
+     "setup": 0.218
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 30230,
+  "groups": 30230,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": false
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "ok": true,
+   "setup_ns": 0.105,
+   "hold_ns": 0.01,
+   "role_setup_ns": 6.283,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "none": "none_completed"
+ },
+ "rtl": {
+  "files": 1,
+  "lines": 119,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 622,
+  "files": 4
+ },
+ "time": {
+  "effective_min": 298,
+  "wall_min": 478
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "FUNC",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.operands_checked:FUNC >= 20130 (fixed)",
+   "check_zh": "simulate.operands_checked:FUNC >= 20130（固定）"
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_SIZE",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_passed >= 30130 (fixed); no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_passed >= 30130（固定）；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_IMAGE",
+   "core": true,
+   "state": "proven",
+   "check": "board.image_runs == True",
+   "check_zh": "board.image_runs == True"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

@@ -1,0 +1,197 @@
+{
+ "order": "20261225-eef03a",
+ "slug": "sincos16",
+ "folder": "sincos16",
+ "name": {
+  "en": "Sine and cosine unit",
+  "zh": "正弦余弦单元"
+ },
+ "purpose": {
+  "en": "Q1.15 sine and cosine of a 16-bit phase within 2 LSB; all 65,536 phases run on the board.",
+  "zh": "输入 16 位相位，输出 Q1.15 正余弦，误差不超过 2 LSB；65,536 个相位全部上板。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "medium",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 1251.6,
+  "regs": 3800,
+  "m20k": 0,
+  "dsp": 2,
+  "role_setup_ns": 5.587,
+  "role_hold_ns": 0.02,
+  "setup_ns": 0.097,
+  "hold_ns": 0.01,
+  "recovery_ns": 0.349,
+  "removal_ns": 0.14,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.039,
+     "recovery": 0.349,
+     "removal": 0.277,
+     "setup": 0.137
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.015,
+     "recovery": 0.471,
+     "removal": 0.265,
+     "setup": 0.097
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.012,
+     "recovery": 0.899,
+     "removal": 0.159,
+     "setup": 0.145
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.01,
+     "recovery": 1.154,
+     "removal": 0.14,
+     "setup": 0.154
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 65538,
+  "groups": 65538,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "ok": true,
+   "setup_ns": 0.097,
+   "hold_ns": 0.01,
+   "role_setup_ns": 5.587,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "none": "none_completed"
+ },
+ "rtl": {
+  "files": 2,
+  "lines": 213,
+  "ip_files": 1,
+  "ip_lines": 450,
+  "ip_used": [
+   "cordic"
+  ],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 1119,
+  "files": 7
+ },
+ "time": {
+  "effective_min": 394,
+  "wall_min": 529
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "ACCURACY",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "EXACT",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "PIPE",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.test:PIPE == 'pass' on unit u_core; the rest at their defaults: tests not given",
+   "check_zh": "simulate.test:PIPE == 'pass'，在单元 u_core 上；其余条件取默认值：tests 不指定"
+  },
+  {
+   "id": "STATS",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "REPLAY",
+   "core": true,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0; the rest at their defaults: spacing_cycles 16; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board_replay.vector_groups_not_passed == 0；其余条件取默认值：spacing_cycles 16；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

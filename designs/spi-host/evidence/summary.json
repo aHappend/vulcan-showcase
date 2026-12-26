@@ -1,0 +1,216 @@
+{
+ "order": "20261225-17c2b5",
+ "slug": "spi_host",
+ "folder": "spi-host",
+ "name": {
+  "en": "SPI host controller",
+  "zh": "SPI 主机控制器"
+ },
+ "purpose": {
+  "en": "All four SPI modes, 8/16/32-bit frames, four chip selects, tested in loopback and against a slave model.",
+  "zh": "SPI 四种模式、8/16/32 位帧、4 路片选，用回环和从机模型测试。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "medium",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 549.6,
+  "regs": 805,
+  "m20k": 0,
+  "dsp": 0,
+  "role_setup_ns": 4.954,
+  "role_hold_ns": 0.019,
+  "setup_ns": 0.099,
+  "hold_ns": 0.011,
+  "recovery_ns": 0.42,
+  "removal_ns": 0.109,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.035,
+     "recovery": 0.42,
+     "removal": 0.238,
+     "setup": 0.099
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.016,
+     "recovery": 0.532,
+     "removal": 0.229,
+     "setup": 0.105
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.012,
+     "recovery": 0.944,
+     "removal": 0.14,
+     "setup": 0.252
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.011,
+     "recovery": 1.196,
+     "removal": 0.109,
+     "setup": 0.235
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 10000,
+  "groups": 10000,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 2,
+   "ok": true,
+   "setup_ns": 0.099,
+   "hold_ns": 0.011,
+   "role_setup_ns": 4.954,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "none": "none_completed"
+ },
+ "rtl": {
+  "files": 5,
+  "lines": 424,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 1886,
+  "files": 11
+ },
+ "time": {
+  "effective_min": 368,
+  "wall_min": 497
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "PINS",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.test:PINS == 'pass' on unit u_spi; the rest at their defaults: tests not given",
+   "check_zh": "simulate.test:PINS == 'pass'，在单元 u_spi 上；其余条件取默认值：tests 不指定"
+  },
+  {
+   "id": "LOOPBACK",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "ECHO",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "MEASURE",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "STATUS",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "LINT",
+   "core": false,
+   "state": "proven",
+   "check": "lint.errors == 0",
+   "check_zh": "lint.errors == 0"
+  },
+  {
+   "id": "TIMING",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "REPLAY",
+   "core": false,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0; the rest at their defaults: spacing_cycles 16; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board_replay.vector_groups_not_passed == 0；其余条件取默认值：spacing_cycles 16；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_IMAGE",
+   "core": true,
+   "state": "proven",
+   "check": "board.image_runs == True",
+   "check_zh": "board.image_runs == True"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

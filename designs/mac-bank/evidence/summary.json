@@ -1,0 +1,240 @@
+{
+ "order": "20261224-e3d092",
+ "slug": "mac_bank",
+ "folder": "mac-bank",
+ "name": {
+  "en": "Multiply-accumulate bank",
+  "zh": "乘累加器组"
+ },
+ "purpose": {
+  "en": "Eight 64-bit multiply-accumulate channels behind host registers.",
+  "zh": "8 路 64 位乘累加通道，主机经寄存器直接操作。"
+ },
+ "result": "completed",
+ "ended": "2026-12-25",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "small",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 976.7,
+  "regs": 1729,
+  "m20k": 0,
+  "dsp": 3,
+  "role_setup_ns": 5.905,
+  "role_hold_ns": 0.026,
+  "setup_ns": 0.073,
+  "hold_ns": 0.01,
+  "recovery_ns": 0.184,
+  "removal_ns": 0.13,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.036,
+     "recovery": 0.184,
+     "removal": 0.235,
+     "setup": 0.087
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.014,
+     "recovery": 0.354,
+     "removal": 0.233,
+     "setup": 0.073
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.013,
+     "recovery": 0.721,
+     "removal": 0.151,
+     "setup": 0.108
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.01,
+     "recovery": 0.941,
+     "removal": 0.13,
+     "setup": 0.128
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 10,
+  "groups": 10,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "ok": false,
+   "setup_ns": -0.011,
+   "hold_ns": 0.009,
+   "role_setup_ns": 5.779,
+   "delivered": false
+  },
+  {
+   "seed": 2,
+   "ok": true,
+   "setup_ns": 0.073,
+   "hold_ns": 0.01,
+   "role_setup_ns": 5.905,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "mutants": 127,
+  "run": 127,
+  "caught": 115,
+  "undecided": 0,
+  "reruns": 0,
+  "alive": 12,
+  "note": {
+   "en": "The report explains one of them, mutant 20: it exposed an untested case (reset while a read is in flight) that no contract requirement covers. It does not judge the other 11.",
+   "zh": "报告只说明了 20 号：它暴露了一个没测到的情况（读在途时复位），不属于任何合同要求；其余 11 个没有说明。"
+  }
+ },
+ "rtl": {
+  "files": 1,
+  "lines": 170,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 1026,
+  "files": 4
+ },
+ "time": {
+  "effective_min": 317,
+  "wall_min": 350
+ },
+ "clean": true,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "ADD",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "MAC",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "CLEAR",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "COUNT",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "REGMAP",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "B2B",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "LINT",
+   "core": true,
+   "state": "proven",
+   "check": "lint.errors == 0",
+   "check_zh": "lint.errors == 0"
+  },
+  {
+   "id": "TIMING_SCREEN",
+   "core": false,
+   "state": "proven",
+   "check": "fast_sta.worst_setup_slack_ns >= 0 (fixed) at clocks {\"clk\": 10}",
+   "check_zh": "fast_sta.worst_setup_slack_ns >= 0（固定），条件 clocks {\"clk\": 10}"
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed)",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定）"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed)",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定）"
+  },
+  {
+   "id": "TIMING_ROLE",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.role_worst_setup_slack_ns >= 0 (fixed)",
+   "check_zh": "full_build.role_worst_setup_slack_ns >= 0（固定）"
+  },
+  {
+   "id": "BOARD_REPLAY",
+   "core": true,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0",
+   "check_zh": "board_replay.vector_groups_not_passed == 0"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0",
+   "check_zh": "board.vector_groups_not_passed == 0"
+  },
+  {
+   "id": "BOARD_IMAGE",
+   "core": true,
+   "state": "proven",
+   "check": "board.image_runs == True",
+   "check_zh": "board.image_runs == True"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

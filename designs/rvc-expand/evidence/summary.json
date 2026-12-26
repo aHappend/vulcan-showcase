@@ -1,0 +1,220 @@
+{
+ "order": "20261225-ebb40e",
+ "slug": "rvc_expand",
+ "folder": "rvc-expand",
+ "name": {
+  "en": "RV32C instruction expander",
+  "zh": "RV32C 压缩指令展开器"
+ },
+ "purpose": {
+  "en": "Expands every compressed instruction; all 65,536 encodings checked on the board.",
+  "zh": "展开全部压缩指令；65,536 个编码全部上板核对。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "small",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 144.3,
+  "regs": 168,
+  "m20k": 0,
+  "dsp": 0,
+  "role_setup_ns": 6.428,
+  "role_hold_ns": 0.072,
+  "setup_ns": 0.105,
+  "hold_ns": 0.007,
+  "recovery_ns": 0.319,
+  "removal_ns": 0.143,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.036,
+     "recovery": 0.319,
+     "removal": 0.281,
+     "setup": 0.194
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.007,
+     "recovery": 0.493,
+     "removal": 0.274,
+     "setup": 0.105
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.011,
+     "recovery": 0.859,
+     "removal": 0.166,
+     "setup": 0.267
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.011,
+     "recovery": 1.136,
+     "removal": 0.143,
+     "setup": 0.258
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 65536,
+  "groups": 65536,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 2,
+   "ok": true,
+   "setup_ns": 0.105,
+   "hold_ns": 0.007,
+   "role_setup_ns": 6.428,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "mutants": 238,
+  "run": 120,
+  "caught": 94,
+  "undecided": 0,
+  "reruns": 0,
+  "alive": 26,
+  "note": {
+   "en": "The report does not judge them. Only a sample (120 of 238) was run.",
+   "zh": "报告没有对它们下结论。只抽样跑了 238 个中的 120 个。"
+  }
+ },
+ "rtl": {
+  "files": 1,
+  "lines": 54,
+  "ip_files": 1,
+  "ip_lines": 193,
+  "ip_used": [
+   "rvc_expand"
+  ],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 903,
+  "files": 5
+ },
+ "time": {
+  "effective_min": 567,
+  "wall_min": 833
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "FUNC",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "REGMAP",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "LINT",
+   "core": false,
+   "state": "proven",
+   "check": "lint.errors == 0",
+   "check_zh": "lint.errors == 0"
+  },
+  {
+   "id": "TIMING_SCREEN",
+   "core": false,
+   "state": "proven",
+   "check": "fast_sta.worst_setup_slack_ns >= 0 (fixed) at clocks {\"clk\": 10}; the rest at their defaults: device (its target's)",
+   "check_zh": "fast_sta.worst_setup_slack_ns >= 0（固定），条件 clocks {\"clk\": 10}；其余条件取默认值：device（取目标的）"
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "REPLAY",
+   "core": false,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0; the rest at their defaults: spacing_cycles 16; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board_replay.vector_groups_not_passed == 0；其余条件取默认值：spacing_cycles 16；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_SIZE",
+   "core": true,
+   "state": "proven",
+   "check": "board_check.vector_groups >= 65536 (fixed)",
+   "check_zh": "board_check.vector_groups >= 65536（固定）"
+  },
+  {
+   "id": "BOARD_FUNC",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_IMAGE",
+   "core": true,
+   "state": "proven",
+   "check": "board.image_runs == True",
+   "check_zh": "board.image_runs == True"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

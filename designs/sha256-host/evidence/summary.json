@@ -1,0 +1,261 @@
+{
+ "order": "20261225-b9f6a6",
+ "slug": "sha256_host",
+ "folder": "sha256-host",
+ "name": {
+  "en": "SHA-256 hash",
+  "zh": "SHA-256 哈希"
+ },
+ "purpose": {
+  "en": "SHA-256 with FIPS 180-4 padding for messages of any length.",
+  "zh": "SHA-256 哈希，任意长度的消息按 FIPS 180-4 自动填充。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  },
+  {
+   "target": "sky130hd",
+   "level": "compile",
+   "said": "place and route, the routed design's timing and power",
+   "said_zh": "布局布线，布线后的时序与功耗"
+  }
+ ],
+ "size": "medium",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 3393.2,
+  "regs": 2650,
+  "m20k": 0,
+  "dsp": 0,
+  "role_setup_ns": 3.429,
+  "role_hold_ns": 0.017,
+  "setup_ns": 0.105,
+  "hold_ns": 0.003,
+  "recovery_ns": 0.298,
+  "removal_ns": 0.139,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.033,
+     "recovery": 0.298,
+     "removal": 0.27,
+     "setup": 0.228
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.003,
+     "recovery": 0.527,
+     "removal": 0.263,
+     "setup": 0.105
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.013,
+     "recovery": 0.959,
+     "removal": 0.161,
+     "setup": 0.239
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.011,
+     "recovery": 1.213,
+     "removal": 0.139,
+     "setup": 0.23
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 506,
+  "groups": 506,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": false
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "ok": true,
+   "setup_ns": 0.105,
+   "hold_ns": 0.003,
+   "role_setup_ns": 3.429,
+   "delivered": true
+  }
+ ],
+ "asic": {
+  "corner": "tt_025C_1v80",
+  "corner_arg": "tt",
+  "clock_ns": 10.0,
+  "area_um2": 169543.85599998297,
+  "cells": 15840,
+  "setup_ns": 0.24870151086925024,
+  "hold_ns": 0.4076199493316402,
+  "drc": 0,
+  "route": "detailed",
+  "power_mw": 18.215592950582504,
+  "fmax_mhz": 102.55,
+  "slew_viol": 434,
+  "cap_viol": 8,
+  "fanout_viol": 0,
+  "fmax_state": "proven"
+ },
+ "mutation": {
+  "mutants": 208,
+  "run": 208,
+  "caught": 185,
+  "undecided": 0,
+  "reruns": 0,
+  "alive": 23,
+  "note": {
+   "en": "The report notes them but does not judge them.",
+   "zh": "报告提到有存活者，但没有下结论。"
+  }
+ },
+ "rtl": {
+  "files": 2,
+  "lines": 338,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 1190,
+  "files": 3
+ },
+ "time": {
+  "effective_min": 617,
+  "wall_min": 858
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "KAT",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "LENGTHS",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.lengths:LENGTHS >= 257 (fixed)",
+   "check_zh": "simulate.lengths:LENGTHS >= 257（固定）"
+  },
+  {
+   "id": "B2B",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "STATUS",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "ERRORS",
+   "core": false,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0 on longspeak-a10; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0，在 longspeak-a10 上；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_COUNT",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_passed >= 504 (fixed) on longspeak-a10; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_passed >= 504（固定），在 longspeak-a10 上；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "ASIC_FMAX",
+   "core": true,
+   "state": "proven",
+   "check": "asic_flow.fmax_mhz >= 50 (may be lowered to 25) at clocks {\"clk\": 40}; corner \"tt\"; route \"detailed\" on sky130hd; the rest at their defaults: virtual_clock_ns not given; io_delay 0.2; library \"sky130_fd_sc_hd\" (its target's); any value of adder, multiplier, utilization, aspect counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "asic_flow.fmax_mhz >= 50（可降至 25），条件 clocks {\"clk\": 40}; corner \"tt\"; route \"detailed\"，在 sky130hd 上；其余条件取默认值：virtual_clock_ns 不指定; io_delay 0.2; library \"sky130_fd_sc_hd\"（取目标的）；adder, multiplier, utilization, aspect 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "ASIC_DRC",
+   "core": true,
+   "state": "proven",
+   "check": "asic_flow.drc_violations == 0 at clocks {\"clk\": 40}; corner \"tt\"; route \"detailed\" on sky130hd; the rest at their defaults: virtual_clock_ns not given; io_delay 0.2; library \"sky130_fd_sc_hd\" (its target's); any value of adder, multiplier, utilization, aspect counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "asic_flow.drc_violations == 0，条件 clocks {\"clk\": 40}; corner \"tt\"; route \"detailed\"，在 sky130hd 上；其余条件取默认值：virtual_clock_ns 不指定; io_delay 0.2; library \"sky130_fd_sc_hd\"（取目标的）；adder, multiplier, utilization, aspect 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "ASIC_AREA",
+   "core": true,
+   "state": "proven",
+   "check": "asic_flow.area_um2 > 0 (fixed) at clocks {\"clk\": 40}; corner \"tt\"; route \"detailed\" on sky130hd; the rest at their defaults: virtual_clock_ns not given; io_delay 0.2; library \"sky130_fd_sc_hd\" (its target's); any value of adder, multiplier, utilization, aspect counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "asic_flow.area_um2 > 0（固定），条件 clocks {\"clk\": 40}; corner \"tt\"; route \"detailed\"，在 sky130hd 上；其余条件取默认值：virtual_clock_ns 不指定; io_delay 0.2; library \"sky130_fd_sc_hd\"（取目标的）；adder, multiplier, utilization, aspect 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "ENERGY",
+   "core": true,
+   "state": "proven",
+   "check": "asic_power.energy_per_blocks_j > 0 (fixed) on sky130hd",
+   "check_zh": "asic_power.energy_per_blocks_j > 0（固定），在 sky130hd 上"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

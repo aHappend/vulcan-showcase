@@ -1,0 +1,109 @@
+{
+ "order": "20261225-927bfc",
+ "slug": "rr4",
+ "folder": "rr4",
+ "name": {
+  "en": "4-way arbiter, formally proved",
+  "zh": "四路轮询仲裁器（形式证明）"
+ },
+ "purpose": {
+  "en": "Mutual exclusion, no idle grant and a stated fairness bound, proved formally.",
+  "zh": "互斥、有请求必授权和明确的公平性上界，全部用形式验证证明。"
+ },
+ "result": "completed",
+ "ended": "2026-12-25",
+ "scope": "simulation",
+ "reached": [
+  {
+   "target": null,
+   "level": null,
+   "said": "",
+   "said_zh": ""
+  }
+ ],
+ "size": "small",
+ "asic": null,
+ "mutation": {
+  "mutants": 22,
+  "run": 22,
+  "caught": 21,
+  "undecided": 0,
+  "reruns": 0,
+  "alive": 1,
+  "note": {
+   "en": "Mutant 13 widens 2'(j) to 3'(j), and the result is truncated back to 2 bits; judged equivalent from the diff.",
+   "zh": "13 号把 2'(j) 改成 3'(j)，结果又被截成 2 位；根据 diff 判为等价。"
+  }
+ },
+ "rtl": {
+  "files": 1,
+  "lines": 31,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 403,
+  "files": 3
+ },
+ "time": {
+  "effective_min": 23,
+  "wall_min": 27
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "MUTEX",
+   "core": true,
+   "state": "proven",
+   "check": "formal.task:MUTEX == 'pass'",
+   "check_zh": "formal.task:MUTEX == 'pass'"
+  },
+  {
+   "id": "GRANT_REQ",
+   "core": true,
+   "state": "proven",
+   "check": "formal.task:GRANT_REQ == 'pass'",
+   "check_zh": "formal.task:GRANT_REQ == 'pass'"
+  },
+  {
+   "id": "NO_IDLE",
+   "core": true,
+   "state": "proven",
+   "check": "formal.task:NO_IDLE == 'pass'",
+   "check_zh": "formal.task:NO_IDLE == 'pass'"
+  },
+  {
+   "id": "FAIR",
+   "core": true,
+   "state": "proven",
+   "check": "formal.task:FAIR == 'pass'",
+   "check_zh": "formal.task:FAIR == 'pass'"
+  },
+  {
+   "id": "RESET_START",
+   "core": true,
+   "state": "proven",
+   "check": "formal.task:RESET_START == 'pass'",
+   "check_zh": "formal.task:RESET_START == 'pass'"
+  },
+  {
+   "id": "SIM_MODEL",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "LINT",
+   "core": false,
+   "state": "proven",
+   "check": "lint.errors == 0",
+   "check_zh": "lint.errors == 0"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

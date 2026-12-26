@@ -1,0 +1,258 @@
+{
+ "order": "20261225-2edab8",
+ "slug": "cam16",
+ "folder": "cam16",
+ "name": {
+  "en": "16-entry masked CAM",
+  "zh": "16 项带掩码 CAM"
+ },
+ "purpose": {
+  "en": "Masked key lookup returning the lowest matching entry, its value and the hit count.",
+  "zh": "按掩码查键，返回最小命中项、对应值和命中数。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "small",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 1783.7,
+  "regs": 2611,
+  "m20k": 0,
+  "dsp": 0,
+  "role_setup_ns": 4.437,
+  "role_hold_ns": 0.02,
+  "setup_ns": 0.105,
+  "hold_ns": 0.006,
+  "recovery_ns": 0.212,
+  "removal_ns": 0.124,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.036,
+     "recovery": 0.212,
+     "removal": 0.253,
+     "setup": 0.203
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.006,
+     "recovery": 0.592,
+     "removal": 0.245,
+     "setup": 0.105
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.012,
+     "recovery": 0.847,
+     "removal": 0.148,
+     "setup": 0.243
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.01,
+     "recovery": 1.224,
+     "removal": 0.124,
+     "setup": 0.227
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 32000,
+  "groups": 32000,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "ok": true,
+   "setup_ns": 0.105,
+   "hold_ns": 0.006,
+   "role_setup_ns": 4.437,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "none": "not_run"
+ },
+ "rtl": {
+  "files": 1,
+  "lines": 160,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 1510,
+  "files": 9
+ },
+ "time": {
+  "effective_min": 310,
+  "wall_min": 598
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "FUNC",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.ops_balanced:FUNC >= 30000 (fixed)",
+   "check_zh": "simulate.ops_balanced:FUNC >= 30000（固定）"
+  },
+  {
+   "id": "MULTI_HIT",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.multi_hit_lookups:MULTI_HIT >= 2000 (fixed)",
+   "check_zh": "simulate.multi_hit_lookups:MULTI_HIT >= 2000（固定）"
+  },
+  {
+   "id": "ALL_MISS",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.miss_lookups:ALL_MISS >= 2000 (fixed)",
+   "check_zh": "simulate.miss_lookups:ALL_MISS >= 2000（固定）"
+  },
+  {
+   "id": "EDGE",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "BUS",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "LINT",
+   "core": false,
+   "state": "proven",
+   "check": "lint.errors == 0",
+   "check_zh": "lint.errors == 0"
+  },
+  {
+   "id": "FIT",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.fit_ok == True; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.fit_ok == True；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "REPLAY",
+   "core": false,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0; the rest at their defaults: spacing_cycles 16; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board_replay.vector_groups_not_passed == 0；其余条件取默认值：spacing_cycles 16；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_IMAGE",
+   "core": true,
+   "state": "proven",
+   "check": "board.image_runs == True",
+   "check_zh": "board.image_runs == True"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_OPS",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_passed >= 30000 (fixed); no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_passed >= 30000（固定）；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_FILE_OPS",
+   "core": true,
+   "state": "proven",
+   "check": "compute.board_ops >= 30000 (fixed)",
+   "check_zh": "compute.board_ops >= 30000（固定）"
+  },
+  {
+   "id": "BOARD_LOOKUPS",
+   "core": true,
+   "state": "proven",
+   "check": "compute.board_lookups >= 15000 (fixed)",
+   "check_zh": "compute.board_lookups >= 15000（固定）"
+  },
+  {
+   "id": "BOARD_MULTI",
+   "core": true,
+   "state": "proven",
+   "check": "compute.board_multi_hit >= 2000 (fixed)",
+   "check_zh": "compute.board_multi_hit >= 2000（固定）"
+  },
+  {
+   "id": "BOARD_MISS",
+   "core": true,
+   "state": "proven",
+   "check": "compute.board_all_miss >= 2000 (fixed)",
+   "check_zh": "compute.board_all_miss >= 2000（固定）"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

@@ -1,0 +1,197 @@
+{
+ "order": "20261225-e70aa4",
+ "slug": "secded64",
+ "folder": "secded64",
+ "name": {
+  "en": "(72,64) SECDED codec",
+  "zh": "(72,64) SECDED 纠错"
+ },
+ "purpose": {
+  "en": "Extended Hamming code: correct any single bit, detect any double.",
+  "zh": "扩展汉明码：纠正任意 1 位错，检出任意 2 位错。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "small",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 685.8,
+  "regs": 1068,
+  "m20k": 0,
+  "dsp": 0,
+  "role_setup_ns": 5.743,
+  "role_hold_ns": 0.017,
+  "setup_ns": 0.105,
+  "hold_ns": 0.003,
+  "recovery_ns": 0.321,
+  "removal_ns": 0.137,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.039,
+     "recovery": 0.321,
+     "removal": 0.263,
+     "setup": 0.198
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.003,
+     "recovery": 0.462,
+     "removal": 0.258,
+     "setup": 0.105
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.012,
+     "recovery": 0.901,
+     "removal": 0.156,
+     "setup": 0.208
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.011,
+     "recovery": 1.165,
+     "removal": 0.137,
+     "setup": 0.213
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 50000,
+  "groups": 50000,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 2,
+   "ok": true,
+   "setup_ns": 0.105,
+   "hold_ns": 0.003,
+   "role_setup_ns": 5.743,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "mutants": 100,
+  "run": 100,
+  "caught": 91,
+  "undecided": 0,
+  "reruns": 1,
+  "alive": 9,
+  "note": {
+   "en": "The report explains them by the spec: rdata changing while rvalid is 0, reset values seen only in the first cycle after reset, and branches for errors of 3 or more bits, which the contract does not cover.",
+   "zh": "报告用 spec 解释：只在 rvalid 为 0 时改 rdata 的、复位后第一拍才看得到的复位值、合同不覆盖的 3 位及以上错误分支。"
+  }
+ },
+ "rtl": {
+  "files": 1,
+  "lines": 195,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 743,
+  "files": 4
+ },
+ "time": {
+  "effective_min": 412,
+  "wall_min": 581
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "ENC",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "DEC",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_COUNT",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_passed >= 50000 (fixed); no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_passed >= 50000（固定）；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "REPLAY",
+   "core": false,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0; the rest at their defaults: spacing_cycles 16; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board_replay.vector_groups_not_passed == 0；其余条件取默认值：spacing_cycles 16；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

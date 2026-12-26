@@ -1,0 +1,225 @@
+{
+ "order": "20261225-c75ab1",
+ "slug": "histogram",
+ "folder": "histogram",
+ "name": {
+  "en": "Byte histogram",
+  "zh": "字节直方图"
+ },
+ "purpose": {
+  "en": "256 saturating 32-bit bins, total count and the most frequent bin.",
+  "zh": "256 个 32 位饱和计数桶，给出总数和出现最多的桶。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "small",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 21352.1,
+  "regs": 22321,
+  "m20k": 0,
+  "dsp": 0,
+  "role_setup_ns": 3.955,
+  "role_hold_ns": 0.024,
+  "setup_ns": 0.105,
+  "hold_ns": 0.007,
+  "recovery_ns": 0.274,
+  "removal_ns": 0.125,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.04,
+     "recovery": 0.274,
+     "removal": 0.257,
+     "setup": 0.19
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.022,
+     "recovery": 0.608,
+     "removal": 0.252,
+     "setup": 0.105
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.012,
+     "recovery": 0.999,
+     "removal": 0.16,
+     "setup": 0.165
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.007,
+     "recovery": 1.238,
+     "removal": 0.125,
+     "setup": 0.181
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 14,
+  "groups": 14,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "ok": true,
+   "setup_ns": 0.105,
+   "hold_ns": 0.007,
+   "role_setup_ns": 3.955,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "mutants": 78,
+  "run": 60,
+  "caught": 55,
+  "undecided": 0,
+  "reruns": 1,
+  "alive": 5,
+  "note": {
+   "en": "Three were caught after tests were added; the report does not judge the rest.",
+   "zh": "3 个在补测后被抓到；其余的报告没有下结论。"
+  }
+ },
+ "rtl": {
+  "files": 1,
+  "lines": 239,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 1155,
+  "files": 9
+ },
+ "time": {
+  "effective_min": 375,
+  "wall_min": 622
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "FUNC",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "MAX",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "B2B",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "CLEAR",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "SAT",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.test:SAT == 'pass' at parameters {\"COUNT_W\": 8} (32 位的桶要 2^32 个字节（约 5.4 亿次写）才满，仿真跑不完，板测向量也装不下；用户同意在 COUNT_W=8 下证明，桶写 256 个字节就会满。); the rest at their defaults: tests not given",
+   "check_zh": "simulate.test:SAT == 'pass'，条件 parameters {\"COUNT_W\": 8}（32 位的桶要 2^32 个字节（约 5.4 亿次写）才满，仿真跑不完，板测向量也装不下；用户同意在 COUNT_W=8 下证明，桶写 256 个字节就会满。）；其余条件取默认值：tests 不指定"
+  },
+  {
+   "id": "LINT",
+   "core": false,
+   "state": "proven",
+   "check": "lint.errors == 0",
+   "check_zh": "lint.errors == 0"
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "REPLAY",
+   "core": false,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0; the rest at their defaults: spacing_cycles 16; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board_replay.vector_groups_not_passed == 0；其余条件取默认值：spacing_cycles 16；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_IMAGE",
+   "core": true,
+   "state": "proven",
+   "check": "board.image_runs == True on longspeak-a10",
+   "check_zh": "board.image_runs == True，在 longspeak-a10 上"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0 on longspeak-a10; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0，在 longspeak-a10 上；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

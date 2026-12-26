@@ -1,0 +1,204 @@
+{
+ "order": "20261226-e8f056",
+ "slug": "pwm_bank",
+ "folder": "pwm-bank",
+ "name": {
+  "en": "8-channel PWM and timer bank",
+  "zh": "8 通道 PWM/定时器组"
+ },
+ "purpose": {
+  "en": "Eight 32-bit PWM channels that run for an exact cycle count, so every edge can be checked.",
+  "zh": "8 路 32 位 PWM，可精确运行指定拍数，每个边沿都能核对。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "small",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 1511.5,
+  "regs": 1875,
+  "m20k": 0,
+  "dsp": 0,
+  "role_setup_ns": 4.686,
+  "role_hold_ns": 0.02,
+  "setup_ns": 0.105,
+  "hold_ns": 0.002,
+  "recovery_ns": 0.361,
+  "removal_ns": 0.127,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.037,
+     "recovery": 0.361,
+     "removal": 0.239,
+     "setup": 0.163
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.002,
+     "recovery": 0.582,
+     "removal": 0.235,
+     "setup": 0.105
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.012,
+     "recovery": 0.889,
+     "removal": 0.149,
+     "setup": 0.195
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.01,
+     "recovery": 1.163,
+     "removal": 0.127,
+     "setup": 0.198
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 1040,
+  "groups": 1040,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "ok": true,
+   "setup_ns": 0.105,
+   "hold_ns": 0.002,
+   "role_setup_ns": 4.686,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "mutants": 122,
+  "run": 122,
+  "caught": 117,
+  "undecided": 0,
+  "reruns": 0,
+  "alive": 5,
+  "note": {
+   "en": "2 change an internal signal that drives no output (equivalent). 2 change rdata while rvalid is 0, which the spec leaves open. 1 is the 2^32 gap the contract names.",
+   "zh": "2 个改的是不驱动输出的内部信号，等价；2 个是 rvalid 为 0 时的 rdata，spec 不作要求；1 个属于合同写明的 2^32 缺口。"
+  }
+ },
+ "rtl": {
+  "files": 1,
+  "lines": 128,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 1347,
+  "files": 6
+ },
+ "time": {
+  "effective_min": 115,
+  "wall_min": 124
+ },
+ "clean": true,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "FUNC_CHANNEL",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "FUNC_RUN",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "FUNC_CLEAR",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "FUNC_BUSY_WRITES",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "FUNC_REGS",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_SIZE",
+   "core": true,
+   "state": "proven",
+   "check": "board_check.vector_groups_can_fail >= 1000 (fixed)",
+   "check_zh": "board_check.vector_groups_can_fail >= 1000（固定）"
+  },
+  {
+   "id": "BOARD_REPLAY",
+   "core": false,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0; the rest at their defaults: spacing_cycles 16; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board_replay.vector_groups_not_passed == 0；其余条件取默认值：spacing_cycles 16；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

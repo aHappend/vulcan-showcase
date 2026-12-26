@@ -1,0 +1,240 @@
+{
+ "order": "20261225-76e6a6",
+ "slug": "rr_arbiter",
+ "folder": "rr-arbiter",
+ "name": {
+  "en": "Round-robin arbiter",
+  "zh": "轮询仲裁器"
+ },
+ "purpose": {
+  "en": "Eight requesters, exactly one grant per step, in round-robin order.",
+  "zh": "8 路请求，每步恰好一个授权，按轮询顺序。"
+ },
+ "result": "completed",
+ "ended": "2026-12-25",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "small",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 254.7,
+  "regs": 329,
+  "m20k": 0,
+  "dsp": 0,
+  "role_setup_ns": 4.743,
+  "role_hold_ns": 0.019,
+  "setup_ns": 0.105,
+  "hold_ns": 0.01,
+  "recovery_ns": 0.375,
+  "removal_ns": 0.143,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.037,
+     "recovery": 0.375,
+     "removal": 0.256,
+     "setup": 0.212
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.021,
+     "recovery": 0.501,
+     "removal": 0.254,
+     "setup": 0.105
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.013,
+     "recovery": 0.927,
+     "removal": 0.161,
+     "setup": 0.228
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.01,
+     "recovery": 1.176,
+     "removal": 0.143,
+     "setup": 0.235
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 3200,
+  "groups": 3200,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "ok": true,
+   "setup_ns": 0.105,
+   "hold_ns": 0.01,
+   "role_setup_ns": 4.743,
+   "delivered": true
+  },
+  {
+   "seed": 2,
+   "ok": true,
+   "setup_ns": 0.105,
+   "hold_ns": 0.01,
+   "role_setup_ns": 5.225,
+   "delivered": false
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "mutants": 67,
+  "run": 67,
+  "caught": 63,
+  "undecided": 0,
+  "reruns": 1,
+  "alive": 4,
+  "note": {
+   "en": "The report does not judge them.",
+   "zh": "报告没有对它们下结论。"
+  }
+ },
+ "rtl": {
+  "files": 1,
+  "lines": 88,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 869,
+  "files": 4
+ },
+ "time": {
+  "effective_min": 93,
+  "wall_min": 321
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "ARB_RR",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "IDLE_STEP",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "CLEAR",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "REGMAP",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "BACK_TO_BACK",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "RESET",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "LINT",
+   "core": false,
+   "state": "proven",
+   "check": "lint.errors == 0",
+   "check_zh": "lint.errors == 0"
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed)",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定）"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed)",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定）"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed)",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定）"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed)",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定）"
+  },
+  {
+   "id": "REPLAY",
+   "core": false,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0",
+   "check_zh": "board_replay.vector_groups_not_passed == 0"
+  },
+  {
+   "id": "BOARD_SIZE",
+   "core": true,
+   "state": "proven",
+   "check": "board_check.vector_groups >= 3000 (fixed)",
+   "check_zh": "board_check.vector_groups >= 3000（固定）"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0",
+   "check_zh": "board.vector_groups_not_passed == 0"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

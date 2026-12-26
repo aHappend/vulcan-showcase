@@ -1,0 +1,216 @@
+{
+ "order": "20261225-744284",
+ "slug": "muldiv32",
+ "folder": "muldiv32",
+ "name": {
+  "en": "RISC-V M-extension unit",
+  "zh": "RISC-V M 扩展乘除法单元"
+ },
+ "purpose": {
+  "en": "All eight MUL/DIV/REM instructions, including divide by zero and overflow.",
+  "zh": "全部 8 条乘除取余指令，含除零和有符号溢出。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "small",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 572.3,
+  "regs": 1169,
+  "m20k": 0,
+  "dsp": 4,
+  "role_setup_ns": 5.642,
+  "role_hold_ns": 0.017,
+  "setup_ns": 0.105,
+  "hold_ns": 0.011,
+  "recovery_ns": 0.287,
+  "removal_ns": 0.131,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.039,
+     "recovery": 0.287,
+     "removal": 0.253,
+     "setup": 0.117
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.011,
+     "recovery": 0.604,
+     "removal": 0.241,
+     "setup": 0.105
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.013,
+     "recovery": 1.049,
+     "removal": 0.158,
+     "setup": 0.201
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.011,
+     "recovery": 1.288,
+     "removal": 0.131,
+     "setup": 0.214
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 30200,
+  "groups": 30200,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 2,
+   "ok": true,
+   "setup_ns": 0.105,
+   "hold_ns": 0.011,
+   "role_setup_ns": 5.642,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "mutants": 51,
+  "run": 51,
+  "caught": 51,
+  "undecided": 0,
+  "reruns": 0,
+  "alive": 0
+ },
+ "rtl": {
+  "files": 1,
+  "lines": 101,
+  "ip_files": 1,
+  "ip_lines": 342,
+  "ip_used": [
+   "rv_muldiv"
+  ],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 1386,
+  "files": 4
+ },
+ "time": {
+  "effective_min": 498,
+  "wall_min": 780
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "FUNC",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.ops_checked:FUNC >= 20000 (fixed)",
+   "check_zh": "simulate.ops_checked:FUNC >= 20000（固定）"
+  },
+  {
+   "id": "SPECIAL",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "HANDSHAKE",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "REGS",
+   "core": false,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "LATENCY",
+   "core": false,
+   "state": "proven",
+   "check": "simulate.max_latency_cycles:LATENCY <= 64 (fixed)",
+   "check_zh": "simulate.max_latency_cycles:LATENCY <= 64（固定）"
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed) on longspeak-a10; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定），在 longspeak-a10 上；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0 on longspeak-a10; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0，在 longspeak-a10 上；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_SCALE",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_passed >= 30200 (fixed) on longspeak-a10; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_passed >= 30200（固定），在 longspeak-a10 上；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "REPLAY",
+   "core": false,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0 at spacing_cycles 96; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board_replay.vector_groups_not_passed == 0，条件 spacing_cycles 96；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

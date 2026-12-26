@@ -1,0 +1,225 @@
+{
+ "order": "20261225-228895",
+ "slug": "int8_dot8",
+ "folder": "int8-dot8",
+ "name": {
+  "en": "INT8 dot product, 8 lanes",
+  "zh": "8 路 INT8 点积"
+ },
+ "purpose": {
+  "en": "Signed INT8 dot product of two 8-element vectors per register write.",
+  "zh": "每次写入两组 8 个有符号 INT8，算出点积。"
+ },
+ "result": "completed",
+ "ended": "2026-12-25",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "small",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 274.8,
+  "regs": 586,
+  "m20k": 0,
+  "dsp": 8,
+  "role_setup_ns": 6.443,
+  "role_hold_ns": 0.016,
+  "setup_ns": 0.105,
+  "hold_ns": 0.007,
+  "recovery_ns": 0.348,
+  "removal_ns": 0.131,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.037,
+     "recovery": 0.348,
+     "removal": 0.238,
+     "setup": 0.21
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.008,
+     "recovery": 0.532,
+     "removal": 0.23,
+     "setup": 0.105
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.012,
+     "recovery": 0.924,
+     "removal": 0.146,
+     "setup": 0.208
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.007,
+     "recovery": 1.173,
+     "removal": 0.131,
+     "setup": 0.211
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 2500,
+  "groups": 2500,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "ok": true,
+   "setup_ns": 0.105,
+   "hold_ns": 0.007,
+   "role_setup_ns": 6.443,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "mutants": 48,
+  "run": 48,
+  "caught": 43,
+  "undecided": 0,
+  "reruns": 1,
+  "alive": 5,
+  "note": {
+   "en": "Judged equivalent, or different only where the spec leaves behaviour open; no run shows it.",
+   "zh": "判为等价，或只在 spec 未规定的地方不同；没有运行来证明。"
+  }
+ },
+ "rtl": {
+  "files": 1,
+  "lines": 98,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 1164,
+  "files": 4
+ },
+ "time": {
+  "effective_min": 481,
+  "wall_min": 733
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "FUNC",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "ACCUM",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "PIPE",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "DOT_LATEST",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "STATUS",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "BUS",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "LINT",
+   "core": true,
+   "state": "proven",
+   "check": "lint.errors == 0",
+   "check_zh": "lint.errors == 0"
+  },
+  {
+   "id": "SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0",
+   "check_zh": "board.vector_groups_not_passed == 0"
+  },
+  {
+   "id": "BOARD_IMAGE",
+   "core": true,
+   "state": "proven",
+   "check": "board.image_runs == True",
+   "check_zh": "board.image_runs == True"
+  },
+  {
+   "id": "BOARD_SIZE",
+   "core": true,
+   "state": "proven",
+   "check": "board_check.vector_groups >= 2000 (fixed)",
+   "check_zh": "board_check.vector_groups >= 2000（固定）"
+  },
+  {
+   "id": "REPLAY",
+   "core": false,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0; the rest at their defaults: spacing_cycles 16",
+   "check_zh": "board_replay.vector_groups_not_passed == 0；其余条件取默认值：spacing_cycles 16"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

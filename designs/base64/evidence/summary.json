@@ -1,0 +1,197 @@
+{
+ "order": "20261226-ad13d7",
+ "slug": "base64",
+ "folder": "base64",
+ "name": {
+  "en": "Base64 codec",
+  "zh": "Base64 编解码"
+ },
+ "purpose": {
+  "en": "RFC 4648 encode and decode, reporting where a bad input fails.",
+  "zh": "按 RFC 4648 编解码，输入有误时给出出错位置。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "small",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 405.1,
+  "regs": 584,
+  "m20k": 4,
+  "dsp": 0,
+  "role_setup_ns": 4.322,
+  "role_hold_ns": 0.019,
+  "setup_ns": 0.105,
+  "hold_ns": 0.008,
+  "recovery_ns": 0.428,
+  "removal_ns": 0.137,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.038,
+     "recovery": 0.428,
+     "removal": 0.282,
+     "setup": 0.108
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.021,
+     "recovery": 0.572,
+     "removal": 0.266,
+     "setup": 0.105
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.014,
+     "recovery": 0.99,
+     "removal": 0.155,
+     "setup": 0.195
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.008,
+     "recovery": 1.221,
+     "removal": 0.137,
+     "setup": 0.209
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 1200,
+  "groups": 1200,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "ok": true,
+   "setup_ns": 0.105,
+   "hold_ns": 0.008,
+   "role_setup_ns": 4.322,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "mutants": 320,
+  "run": 320,
+  "caught": 289,
+  "undecided": 0,
+  "reruns": 2,
+  "alive": 31,
+  "note": {
+   "en": "The report says the test gaps that the full run exposed were filled. It does not judge the ones that remain.",
+   "zh": "报告说全量变异暴露的测试漏洞已经补上；剩下的没有下结论。"
+  }
+ },
+ "rtl": {
+  "files": 2,
+  "lines": 372,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 1396,
+  "files": 4
+ },
+ "time": {
+  "effective_min": 135,
+  "wall_min": 137
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "ENC",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "DEC",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "DEC_ERR",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "LEN_LIMIT",
+   "core": false,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "REPLAY",
+   "core": false,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0; the rest at their defaults: spacing_cycles 16; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board_replay.vector_groups_not_passed == 0；其余条件取默认值：spacing_cycles 16；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_SCALE",
+   "core": true,
+   "state": "proven",
+   "check": "board_check.vector_groups_can_fail >= 1128 (fixed)",
+   "check_zh": "board_check.vector_groups_can_fail >= 1128（固定）"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}

@@ -1,0 +1,211 @@
+{
+ "order": "20261225-205c2e",
+ "slug": "biquad",
+ "folder": "biquad",
+ "name": {
+  "en": "Biquad IIR filter",
+  "zh": "二阶 IIR 滤波器"
+ },
+ "purpose": {
+  "en": "Direct-form I biquad with Q2.14 coefficients and a rounded, saturated 16-bit output.",
+  "zh": "直接 I 型二阶滤波，Q2.14 系数，16 位输出四舍五入并饱和。"
+ },
+ "result": "completed",
+ "ended": "2026-12-26",
+ "scope": "hardware",
+ "reached": [
+  {
+   "target": "longspeak-a10",
+   "level": "hardware",
+   "said": "on the board",
+   "said_zh": "上板"
+  }
+ ],
+ "size": "small",
+ "fpga": {
+  "device": "10AX115N3F40E2SG",
+  "shell": "softreg",
+  "alm": 375.3,
+  "regs": 665,
+  "m20k": 6,
+  "dsp": 4,
+  "role_setup_ns": 5.515,
+  "role_hold_ns": 0.034,
+  "setup_ns": 0.096,
+  "hold_ns": 0.007,
+  "recovery_ns": 0.269,
+  "removal_ns": 0.132,
+  "corners": [
+   [
+    "Slow, 100 °C",
+    "慢速，100 °C",
+    {
+     "hold": 0.037,
+     "recovery": 0.269,
+     "removal": 0.241,
+     "setup": 0.096
+    }
+   ],
+   [
+    "Slow, 0 °C",
+    "慢速，0 °C",
+    {
+     "hold": 0.007,
+     "recovery": 0.575,
+     "removal": 0.237,
+     "setup": 0.101
+    }
+   ],
+   [
+    "Fast, 100 °C",
+    "快速，100 °C",
+    {
+     "hold": 0.014,
+     "recovery": 0.889,
+     "removal": 0.151,
+     "setup": 0.122
+    }
+   ],
+   [
+    "Fast, 0 °C",
+    "快速，0 °C",
+    {
+     "hold": 0.01,
+     "recovery": 1.097,
+     "removal": 0.132,
+     "setup": 0.145
+    }
+   ]
+  ],
+  "corners_closed": true
+ },
+ "board": {
+  "passed": 64,
+  "groups": 64,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": true
+ },
+ "seeds": [
+  {
+   "seed": 1,
+   "ok": true,
+   "setup_ns": 0.096,
+   "hold_ns": 0.007,
+   "role_setup_ns": 5.515,
+   "delivered": true
+  }
+ ],
+ "asic": null,
+ "mutation": {
+  "mutants": 238,
+  "run": 150,
+  "caught": 139,
+  "undecided": 0,
+  "reruns": 1,
+  "alive": 11,
+  "note": {
+   "en": "The two that changed an output were caught after tests were added; the report does not judge the rest. Only a sample (150 of 238) was run, and the report says so.",
+   "zh": "两个改变了输出的变异体在补测后被抓到；其余的报告没有下结论。只抽样跑了 238 个中的 150 个，报告写明了这一点。"
+  }
+ },
+ "rtl": {
+  "files": 2,
+  "lines": 203,
+  "ip_files": 0,
+  "ip_lines": 0,
+  "ip_used": [],
+  "ip_modified": []
+ },
+ "bench": {
+  "lines": 1248,
+  "files": 4
+ },
+ "time": {
+  "effective_min": 385,
+  "wall_min": 595
+ },
+ "clean": false,
+ "not_met": [],
+ "requirements": [
+  {
+   "id": "FILTER",
+   "core": true,
+   "state": "proven",
+   "check": "simulate.samples_checked:FILTER >= 65536 (fixed)",
+   "check_zh": "simulate.samples_checked:FILTER >= 65536（固定）"
+  },
+  {
+   "id": "EDGE",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "CLEAR",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "IFACE",
+   "core": true,
+   "state": "proven",
+   "check": "",
+   "check_zh": ""
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "REPLAY",
+   "core": false,
+   "state": "proven",
+   "check": "board_replay.vector_groups_not_passed == 0; the rest at their defaults: spacing_cycles 16; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board_replay.vector_groups_not_passed == 0；其余条件取默认值：spacing_cycles 16；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_passed >= 64 (fixed); no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_passed >= 64（固定）；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  },
+  {
+   "id": "BOARD_ALL",
+   "core": true,
+   "state": "proven",
+   "check": "board.vector_groups_not_passed == 0; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
+  }
+ ],
+ "engine": "Vulcan 9",
+ "numbers_from": "the order's report (report.json) and the order ledger; see the README for definitions"
+}
