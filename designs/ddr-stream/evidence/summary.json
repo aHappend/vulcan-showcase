@@ -1,5 +1,5 @@
 {
- "order": "20261225-54ab21",
+ "order": "20261226-914420",
  "slug": "ddr_stream",
  "folder": "ddr-stream",
  "name": {
@@ -10,8 +10,8 @@
   "en": "Streams two int16 vectors of up to 8 Mi elements from DDR4 and returns their dot product.",
   "zh": "从 DDR4 读入两个最长 8 Mi 元素的 int16 向量，算出点积。"
  },
- "result": "delivered_with_gaps",
- "ended": "2026-12-25",
+ "result": "completed",
+ "ended": "2026-12-26",
  "scope": "hardware",
  "reached": [
   {
@@ -25,34 +25,34 @@
  "fpga": {
   "device": "10AX115N3F40E2SG",
   "shell": "ddr_stream",
-  "alm": 17589.8,
-  "regs": 49845,
+  "alm": 16023.0,
+  "regs": 36762,
   "m20k": 136,
   "dsp": 32,
-  "role_setup_ns": 0.33,
-  "role_hold_ns": 0.013,
+  "role_setup_ns": 0.226,
+  "role_hold_ns": 0.012,
   "setup_ns": 0.105,
-  "hold_ns": 0.009,
-  "recovery_ns": 0.397,
-  "removal_ns": 0.122,
+  "hold_ns": 0.005,
+  "recovery_ns": 0.411,
+  "removal_ns": 0.125,
   "corners": [
    [
     "Slow, 100 °C",
     "慢速，100 °C",
     {
-     "hold": 0.039,
-     "recovery": 0.397,
-     "removal": 0.268,
-     "setup": 0.105
+     "hold": 0.037,
+     "recovery": 0.411,
+     "removal": 0.234,
+     "setup": 0.142
     }
    ],
    [
     "Slow, 0 °C",
     "慢速，0 °C",
     {
-     "hold": 0.015,
-     "recovery": 0.583,
-     "removal": 0.264,
+     "hold": 0.005,
+     "recovery": 0.527,
+     "removal": 0.236,
      "setup": 0.105
     }
    ],
@@ -60,80 +60,78 @@
     "Fast, 100 °C",
     "快速，100 °C",
     {
-     "hold": 0.012,
-     "recovery": 0.961,
-     "removal": 0.146,
-     "setup": 0.203
+     "hold": 0.013,
+     "recovery": 0.939,
+     "removal": 0.143,
+     "setup": 0.196
     }
    ],
    [
     "Fast, 0 °C",
     "快速，0 °C",
     {
-     "hold": 0.009,
-     "recovery": 1.201,
-     "removal": 0.122,
-     "setup": 0.214
+     "hold": 0.01,
+     "recovery": 1.205,
+     "removal": 0.125,
+     "setup": 0.202
     }
    ]
   ],
   "corners_closed": true
+ },
+ "board": {
+  "passed": 21,
+  "groups": 21,
+  "runs": 3,
+  "identical": true,
+  "replay_matched": false
  },
  "seeds": [
   {
    "seed": 1,
    "ok": true,
    "setup_ns": 0.105,
-   "hold_ns": 0.009,
-   "role_setup_ns": 0.33,
+   "hold_ns": 0.005,
+   "role_setup_ns": 0.226,
    "delivered": true
   }
  ],
  "asic": null,
  "mutation": {
-  "none": "none_completed"
+  "mutants": 43,
+  "run": 43,
+  "caught": 30,
+  "undecided": 2,
+  "reruns": 1,
+  "alive": 13,
+  "note": {
+   "en": "The report does not judge them.",
+   "zh": "报告没有对它们下结论。"
+  }
  },
  "rtl": {
-  "files": 10,
-  "lines": 1941,
-  "ip_files": 0,
-  "ip_lines": 0,
-  "ip_used": [],
+  "files": 7,
+  "lines": 806,
+  "ip_files": 4,
+  "ip_lines": 832,
+  "ip_used": [
+   "async_mailbox",
+   "cdc_ram_lib",
+   "cdc_sync",
+   "host_image_load"
+  ],
   "ip_modified": []
  },
  "bench": {
-  "lines": 2052,
-  "files": 7
+  "lines": 2310,
+  "files": 10
  },
  "time": {
-  "effective_min": 310,
-  "wall_min": 443
+  "effective_min": 220,
+  "wall_min": 265
  },
- "clean": true,
- "not_met": [
-  {
-   "id": "BOARD",
-   "core": true,
-   "state": "not_measured",
-   "fact": "vector_groups_not_passed",
-   "value": null,
-   "check": "board.vector_groups_not_passed == 0",
-   "check_zh": "board.vector_groups_not_passed == 0",
-   "fmax_mhz": null,
-   "corner": null
-  },
-  {
-   "id": "BANDWIDTH",
-   "core": true,
-   "state": "not_measured",
-   "fact": "role_jobs_per_s.large",
-   "value": null,
-   "check": "board.role_jobs_per_s.large >= 508.63 (may be lowered to 406.9)",
-   "check_zh": "board.role_jobs_per_s.large >= 508.63（可降至 406.9）",
-   "fmax_mhz": null,
-   "corner": null
-  }
- ],
+ "clean": false,
+ "not_met": [],
  "requirements": [
   {
    "id": "FUNC",
@@ -143,14 +141,14 @@
    "check_zh": ""
   },
   {
-   "id": "REJECT",
+   "id": "READS",
    "core": true,
    "state": "proven",
    "check": "",
    "check_zh": ""
   },
   {
-   "id": "COUNTERS",
+   "id": "JOB_CYCLES",
    "core": true,
    "state": "proven",
    "check": "",
@@ -164,46 +162,18 @@
    "check_zh": ""
   },
   {
-   "id": "LINT",
+   "id": "REJECT",
    "core": false,
    "state": "proven",
-   "check": "lint.errors == 0",
-   "check_zh": "lint.errors == 0"
+   "check": "",
+   "check_zh": ""
   },
   {
-   "id": "TIMING_SETUP",
+   "id": "BOARD",
    "core": true,
    "state": "proven",
-   "check": "full_build.worst_setup_slack_ns >= 0 (fixed)",
-   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定）"
-  },
-  {
-   "id": "TIMING_HOLD",
-   "core": true,
-   "state": "proven",
-   "check": "full_build.worst_hold_slack_ns >= 0 (fixed)",
-   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定）"
-  },
-  {
-   "id": "TIMING_RECOVERY",
-   "core": true,
-   "state": "proven",
-   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed)",
-   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定）"
-  },
-  {
-   "id": "TIMING_REMOVAL",
-   "core": true,
-   "state": "proven",
-   "check": "full_build.worst_removal_slack_ns >= 0 (fixed)",
-   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定）"
-  },
-  {
-   "id": "CDC",
-   "core": true,
-   "state": "proven",
-   "check": "full_build.cdc_ok == True",
-   "check_zh": "full_build.cdc_ok == True"
+   "check": "board.vector_groups_not_passed == 0; no run that observed deterministic false counts (its facts held for that run alone)",
+   "check_zh": "board.vector_groups_not_passed == 0；观测到 deterministic false 的运行不算数（它的事实只对那次运行成立）"
   },
   {
    "id": "BOARD_RUNS",
@@ -213,18 +183,60 @@
    "check_zh": "board.image_runs == True"
   },
   {
-   "id": "BOARD",
-   "core": true,
-   "state": "not_measured",
-   "check": "board.vector_groups_not_passed == 0",
-   "check_zh": "board.vector_groups_not_passed == 0"
-  },
-  {
    "id": "BANDWIDTH",
    "core": true,
-   "state": "not_measured",
-   "check": "board.role_jobs_per_s.large >= 508.63 (may be lowered to 406.9)",
-   "check_zh": "board.role_jobs_per_s.large >= 508.63（可降至 406.9）"
+   "state": "proven",
+   "check": "board.role_jobs_per_s.large >= 508.63 (fixed)",
+   "check_zh": "board.role_jobs_per_s.large >= 508.63（固定）"
+  },
+  {
+   "id": "TIMING_SETUP",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_setup_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_setup_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_HOLD",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_hold_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_hold_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_RECOVERY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_recovery_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_recovery_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "TIMING_REMOVAL",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_removal_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_removal_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "CDC",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.cdc_ok == True; any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.cdc_ok == True；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "CDC_SKEW",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_max_skew_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_max_skew_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
+  },
+  {
+   "id": "CDC_NET_DELAY",
+   "core": true,
+   "state": "proven",
+   "check": "full_build.worst_net_delay_slack_ns >= 0 (fixed); any value of seed, fitter_effort counts: the order delivers one of their runs, the one chosen",
+   "check_zh": "full_build.worst_net_delay_slack_ns >= 0（固定）；seed, fitter_effort 取什么值都算：工单交付其中一次运行，即选中的那次"
   }
  ],
  "engine": "Vulcan 9",

@@ -1,298 +1,219 @@
-"""HOST_ABI: the host ABI (vulcan-ddr-host-abi/v2) at the board's register indexes: MAGIC, ABI_VERSION, CONTROL
-start/clear, STATUS busy/done/dma_busy/host_reject/ddr_online, the mailbox through STAGE_ADDR/STAGE_DATA, the DMA_*
-loader placing host data at flat DDR addresses (DIMM = address bit 12); the register map of spec/architecture.md
-section 3. Through the ports of dotprod_role (tests/dotprod_bench.py, its DMA stream model from the library's)."""
-
-from __future__ import annotations
+"""HOST_ABI: the host ABI v2 as spec §2-§3 places it: MAGIC (the role's id, as its role_id port drives it),
+ABI_VERSION 2, the STATUS bits (busy, done, dma_busy, host_reject, ddr_online) as the ABI means them, CONTROL.clear,
+JOB_CYCLES and the beat counts held until the next accepted start (spec: updated only at done), the mailbox
+(STAGE_ADDR / STAGE_DATA), and the DMA_* loader writing the host's data into DDR (every job here reads data the
+loader uploaded)."""
 
 import cocotb
+from cocotb.triggers import ReadOnly, RisingEdge
 
-from dotprod_bench import (ABI_VERSION, CONTROL, CTL_CLEAR, CTL_START, DIAGS, DDR_A_BEATS, DDR_B_BEATS,
-                           DMA_BYTE_COUNT, DMA_COMPLETED, DMA_CONTROL, DMA_CLEAR, DMA_DDR_ADDR, DMA_E_REFUSED,
-                           DMA_HOST_ADDR, DMA_START, DMA_ST_DONE, DMA_STATUS, FLAT, JOB_A_ADDR, JOB_B_ADDR,
-                           JOB_CYCLES, JOB_N, JOB_R_ADDR, JOBS_DONE,
-                           JOBS_STARTED, M64, MAGIC, REG_NAMES, REJECT_CAUSE, ROLE_ID, ROLE_VERSION, STAGE_ADDR,
-                           STAGE_DATA, STARTS_REFUSED, STATUS, ST_BUSY, ST_DONE, ST_ONLINE, ST_REJECT, Bench,
-                           make_job, s64)
+from dot_bench import (A_ADDR, ABI_VERSION, B_ADDR, CONTROL, DDR_A_BEATS, DDR_B_BEATS, DMA_BYTE_COUNT,
+                       DMA_COMPLETED, DMA_CONTROL, DMA_DDR_ADDR, DMA_DONE, DMA_HOST_ADDR, DMA_REFUSED, DMA_STATUS, FAST, JOB_CYCLES, JOBS_DONE, M64, MAGIC, N_REG, R_ADDR, RANDOM,
+                       REJECT_CAUSE, SLOW, ST_BUSY, ST_DMA_BUSY, ST_DONE, ST_HREJ, ST_ONLINE, STAGE_ADDR,
+                       STAGE_DATA, STATUS, Bench, rand_values, vec_beats)
 
-TOP = "dotprod_role"
-METRICS: dict = {}
-ALIASES = (JOB_A_ADDR, JOB_B_ADDR, JOB_N, JOB_R_ADDR)
+TOP = "ddr_dot_role"
 
 
-async def status_is(b: Bench, want: int, what: str) -> None:
-    st = await b.read(STATUS)
-    assert st == want, f"{what}: STATUS {st:#x}, expected {want:#x}"
-    port = int(b.dut.role_status.value)
-    assert port == want, f"{what}: role_status port {port:#x}, expected STATUS's bits {want:#x}"
+async def uploaded_job(b: Bench, a: int, bb: int, n: int, r: int, host: int, what: str, eq: bool = False):
+    """Build the vectors' beats and the poisoned result beat in a scratch image, upload each region through the
+    loader (DMA_*), check DDR holds them, and return the prepared job (not yet started)."""
+    va = rand_values(b.rng, n)
+    vb = None if eq else rand_values(b.rng, n)
+    scratch = Bench.__new__(Bench)
+    scratch.mem, scratch.rng = {}, b.rng
+    Bench.prepare(scratch, a, bb, n, r, va, vb)
+    regions = []
+    for x in ([a] if eq else [a, bb]):
+        bf, bl = vec_beats(x, n)
+        regions.append((bf * 128, (bl - bf + 1) * 128))
+    regions.append((r - r % 128, 128))
+    for k, (x, cnt) in enumerate(regions):
+        data = Bench.mem_read_flat(scratch, x, cnt)
+        await b.upload(host + 0x10_0000 * k, x, data, f"{what}: upload {k} of {cnt} bytes to {x:#x}")
+    return b.prepare(a, bb, n, r, va, vb)   # memory already holds these bytes: prepare() only builds the Job
 
 
-def latency_one(b: Bench) -> None:
-    lat = dict(b.bus.latencies)
-    assert set(lat) == {1}, f"register reads answered after {lat} cycles (latency: count); spec section 3: every " \
-                            f"read answered with reg_rvalid in the next cycle (latency 1)"
+async def check_status(b: Bench, want: int, what: str, mask: int = 0x1F) -> int:
+    st = await b.reg_read(STATUS)
+    assert st & mask == want & mask, f"{what}: STATUS {st:#x}, expected {want:#x} (bits busy 0x1 done 0x2 " \
+                                     f"dma_busy 0x4 host_reject 0x8 ddr_online 0x10; compared {mask:#x})"
+    assert st >> 5 == 0, f"{what}: STATUS {st:#x} has bits above bit 4"
+    return st
 
 
-async def results_in_mailbox(b: Bench, job, what: str) -> None:
-    w = await b.read_words(0, 7)
-    want = [job.A, job.B, job.N, job.R, job.dot & M64, job.suma & M64, job.N]
-    assert w == want, f"{what}: mailbox words 0..6 {[hex(x) for x in w]}, expected {[hex(x) for x in want]} " \
-                      f"(A, B, N, R, then DOT {job.dot}, SUMA {job.suma}, COUNT {job.N})"
+async def held(b: Bench, want: dict, what: str) -> None:
+    for idx, v in want.items():
+        got = await b.reg_read(idx)
+        assert got == v, f"{what}: register {idx} reads {got:#x}, expected {v:#x} (held from the last done)"
+
+
+async def snapshot(b: Bench) -> dict:
+    out = {idx: await b.reg_read(idx) for idx in (JOB_CYCLES, DDR_A_BEATS, DDR_B_BEATS)}
+    await b.reg_write(STAGE_ADDR, 0)
+    for w in range(3):
+        out[("mbx", w)] = await b.reg_read(STAGE_DATA)
+    return out
+
+
+async def held_all(b: Bench, want: dict, what: str) -> None:
+    await held(b, {k: v for k, v in want.items() if isinstance(k, int)}, what)
+    await b.reg_write(STAGE_ADDR, 0)
+    for w in range(3):
+        got = await b.reg_read(STAGE_DATA)
+        assert got == want[("mbx", w)], f"{what}: mailbox word {w} reads {got:#x}, expected {want[('mbx', w)]:#x} " \
+                                        f"(held from the last done)"
 
 
 @cocotb.test()
 async def test_host_abi__registers(dut):
-    """MAGIC, ABI_VERSION, role_id/role_version, the reset values, unlisted indexes, writes ignored where read-only,
-    the 18-bit decode, the mailbox's auto-increment and 64-bit STAGE_ADDR, read latency 1."""
-    b = Bench(dut, 3101)
+    """Reset values, MAGIC == role_id, ABI_VERSION 2, the parameter registers' 64-bit read-back, STAGE_ADDR, then
+    an uploaded job and its results through the mailbox."""
+    b = Bench(dut, 401)
     await b.start()
-    rid, rver = int(dut.role_id.value), int(dut.role_version.value)
-    assert rid == ROLE_ID, f"role_id port {rid:#x}, expected {ROLE_ID:#x}"
-    assert rver == ROLE_VERSION, f"role_version port {rver:#x}, expected {ROLE_VERSION:#x}"
-    magic = await b.read(MAGIC)
-    assert magic == ROLE_ID, f"MAGIC (register 0) reads {magic:#x}, expected {ROLE_ID:#x} (the role id, upper 32 bits 0)"
-    abi = await b.read(ABI_VERSION)
-    assert abi == 2, f"ABI_VERSION (register 1) reads {abi:#x}, expected 2"
-    await status_is(b, ST_ONLINE, "after reset")
-    resets = [CONTROL, STAGE_ADDR, JOB_CYCLES, REJECT_CAUSE, JOBS_STARTED, JOBS_DONE, DDR_A_BEATS, DDR_B_BEATS,
-              STARTS_REFUSED, DMA_HOST_ADDR, DMA_DDR_ADDR, DMA_BYTE_COUNT, DMA_CONTROL, DMA_STATUS,
-              DMA_COMPLETED] + list(DIAGS) + list(ALIASES)
-    for idx in resets:
-        v = await b.read(idx)
-        assert v == 0, f"{REG_NAMES[idx]} (register {idx}) reads {v:#x} after reset, expected 0"
-    w = await b.read_words(0, 8)
-    assert w == [0] * 8, f"mailbox words 0..7 after reset {[hex(x) for x in w]}, expected 0"
-    sa = await b.read(STAGE_ADDR)
-    assert sa == 8, f"STAGE_ADDR {sa} after 8 STAGE_DATA reads from 0, expected 8 (each read advances it)"
-    unlisted = [6, 11, 15, 22, 23, 30, 31, 0x100, 0x10000, 0x10003, 0x20004, 0x2_0000 | 1, 0x3FFFF]
-    for idx in unlisted:
-        v = await b.read(idx)
-        assert v == 0, f"unlisted register {idx:#x} reads {v:#x}, expected 0 (all 18 bits of reg_addr decoded)"
-    # writes the role must ignore: read-only registers, unlisted indexes, aliases of STAGE_ADDR/STAGE_DATA/CONTROL
-    await b.write(STAGE_ADDR, 0)
-    junk = 0xA5A5_5A5A_DEAD_BEEF
-    for idx in [MAGIC, ABI_VERSION, STATUS, JOB_CYCLES, REJECT_CAUSE, JOBS_STARTED, JOBS_DONE, DDR_A_BEATS,
-                DDR_B_BEATS, STARTS_REFUSED] + list(DIAGS) + [6, 11, 0x10004, 0x10005, 0x20005, 0x10002, 0x3FFFF]:
-        await b.write(idx, junk if idx not in (0x10002,) else CTL_START)
-    sa = await b.read(STAGE_ADDR)
-    assert sa == 0, f"STAGE_ADDR {sa:#x}: a write to an alias index (0x10004, bit 16 set) or to STAGE_DATA's " \
-                    f"aliases changed it"
-    for idx in (MAGIC, ABI_VERSION):
-        v = await b.read(idx)
-        assert v == (ROLE_ID if idx == MAGIC else 2), f"{REG_NAMES[idx]} reads {v:#x} after a write to it"
-    for idx in resets[2:9] + list(DIAGS) + [6, 11, 0x10004, 0x3FFFF]:
-        if idx in (STAGE_ADDR,):
-            continue
-        v = await b.read(idx)
-        assert v == 0, f"register {idx:#x} ({REG_NAMES.get(idx, 'unlisted')}) reads {v:#x} after a write of " \
-                       f"{junk:#x} (read-only or unlisted: writes ignored)"
-    w = await b.read_words(0, 8)
-    assert w == [0] * 8, f"mailbox {[hex(x) for x in w]} after writes to alias indexes, expected all 0"
-    await status_is(b, ST_ONLINE, "after the ignored writes (0x10002 is no CONTROL: no start)")
-    await b.expect_quiet(50, "after the ignored writes")
-    # the mailbox
-    r = b.rng
-    words = [r.getrandbits(64) | (1 << 63), r.getrandbits(64), r.getrandbits(64) | (1 << 40), r.getrandbits(64)]
-    await b.write(STAGE_ADDR, 0)
-    for x in words:
-        await b.write(STAGE_DATA, x)
-    sa = await b.read(STAGE_ADDR)
-    assert sa == 4, f"STAGE_ADDR {sa} after 4 STAGE_DATA writes from 0, expected 4"
-    w = await b.read_words(0, 8)
-    assert w == words + [0, 0, 0, 0], f"mailbox read back {[hex(x) for x in w]}, written {[hex(x) for x in words]} " \
-                                      f"then words 4..7 0"
-    await b.write(STAGE_ADDR, 2)
-    v = await b.read(STAGE_DATA)
-    assert v == words[2], f"STAGE_DATA at STAGE_ADDR 2 reads {v:#x}, expected {words[2]:#x}"
-    sa = await b.read(STAGE_ADDR)
-    assert sa == 3, f"STAGE_ADDR {sa} after a read at 2, expected 3"
-    await b.write(STAGE_ADDR, 1)
-    words[1] = r.getrandbits(64)
-    await b.write(STAGE_DATA, words[1])
-    sa = await b.read(STAGE_ADDR)
-    assert sa == 2, f"STAGE_ADDR {sa} after a write at 1, expected 2"
-    for idx_word in (4, 5, 6, 7, (1 << 32) + 1, (1 << 63) | 2):
-        await b.write(STAGE_ADDR, idx_word)
-        await b.write(STAGE_DATA, junk)
-        sa = await b.read(STAGE_ADDR)
-        assert sa == (idx_word + 1) & M64, f"STAGE_ADDR {sa:#x} after a STAGE_DATA write at {idx_word:#x}, " \
-                                           f"expected {(idx_word + 1) & M64:#x} (all 64 bits kept)"
-    w = await b.read_words(0, 8)
-    assert w == words + [0, 0, 0, 0], f"mailbox {[hex(x) for x in w]} after writes at indexes 4..7, 2^32 + 1 and " \
-                                      f"2^63 + 2 (ignored), expected {[hex(x) for x in words]} then 0"
-    # registers 32..35: the same storage as mailbox words 0..3, written and read either way, STAGE_ADDR unchanged
-    for k, idx in enumerate(ALIASES):
-        v = await b.read(idx)
-        assert v == words[k], f"{REG_NAMES[idx]} (register {idx}) reads {v:#x}; mailbox word {k} holds {words[k]:#x}"
-    await b.write(STAGE_ADDR, 6)
-    new = [r.getrandbits(64) | (1 << 63), r.getrandbits(64) | (1 << 35), r.getrandbits(64), r.getrandbits(64)]
-    for idx, x in zip(ALIASES, new):
-        await b.write(idx, x)
-    sa = await b.read(STAGE_ADDR)
-    assert sa == 6, f"STAGE_ADDR {sa} after writes to registers 32..35, expected 6 (unchanged)"
-    for idx in (0x10020, 0x20021, 0x10022 | 0x20000, 0x30023):   # registers 32..35 with bit 16 or 17 set: no alias
-        await b.write(idx, junk)
-    w = await b.read_words(0, 4)
-    assert w == new, f"mailbox words 0..3 {[hex(x) for x in w]} after writes to registers 32..35 of " \
-                     f"{[hex(x) for x in new]} (and to 0x10020.. which must be ignored)"
-    for k, idx in enumerate(ALIASES):
-        v = await b.read(idx)
-        assert v == new[k], f"{REG_NAMES[idx]} reads {v:#x}, written {new[k]:#x}"
-    words = new
-    big = 0x1234_5678_9ABC_DEF0
-    await b.write(STAGE_ADDR, big)
-    sa = await b.read(STAGE_ADDR)
-    assert sa == big, f"STAGE_ADDR reads {sa:#x}, written {big:#x}"
-    v = await b.read(STAGE_DATA)
-    assert v == 0, f"STAGE_DATA at index {big:#x} reads {v:#x}, expected 0"
-    sa = await b.read(STAGE_ADDR)
-    assert sa == big + 1, f"STAGE_ADDR {sa:#x} after a read at {big:#x}, expected {big + 1:#x}"
-    w = [await b.read(idx) for idx in ALIASES]
-    assert w == words, f"registers 32..35 {[hex(x) for x in w]} at the end, expected {[hex(x) for x in words]}"
-    latency_one(b)
+    rid = int(dut.role_id.value)
+    magic = await b.reg_read(MAGIC)
+    assert magic == rid and rid != 0, f"MAGIC {magic:#x}, the role_id port {rid:#x}: MAGIC reads the role's id"
+    assert magic == 0xD071_2026, f"MAGIC {magic:#x}, spec §2's default ROLE_ID is 0xD0712026"
+    v = await b.reg_read(ABI_VERSION)
+    assert v == 2, f"ABI_VERSION {v}, expected 2"
+    await check_status(b, ST_ONLINE, "after reset")
+    for idx in (JOB_CYCLES, DDR_A_BEATS, DDR_B_BEATS, CONTROL, A_ADDR, B_ADDR, N_REG, R_ADDR, REJECT_CAUSE, JOBS_DONE,
+                STAGE_ADDR, 6, 8, 31, 39, 100, 0x1000):
+        got = await b.reg_read(idx)
+        assert got == 0, f"after reset register {idx} reads {got:#x}, expected 0"
+    st = int(dut.role_status.value)
+    assert st == ST_ONLINE, f"role_status port {st:#x} after reset, expected STATUS's low bits {ST_ONLINE:#x}"
+    pats = {A_ADDR: 0xDEAD_BEEF_0123_4567, B_ADDR: 0x8000_0000_0000_0040, N_REG: M64, R_ADDR: 0x1_0000_00C0}
+    for idx, p in pats.items():
+        await b.reg_write(idx, p)
+    for idx, p in pats.items():
+        got = await b.reg_read(idx)
+        assert got == p, f"register {idx} reads {got:#x} after writing {p:#x} (64-bit read-back)"
+    await b.reg_write(MAGIC, 0x1234)
+    await b.reg_write(ABI_VERSION, 7)
+    assert await b.reg_read(MAGIC) == magic and await b.reg_read(ABI_VERSION) == 2, "a write changed MAGIC/ABI_VERSION"
+    await b.reg_write(STAGE_ADDR, 5)
+    got = await b.reg_read(STAGE_ADDR)
+    assert got == 5, f"STAGE_ADDR reads {got} after writing 5"
+    # an uploaded job
+    n, a, bb, r = 3000, 0x2000_0040, 0x2100_1000, 0x2200_0040
+    job = await uploaded_job(b, a, bb, n, r, 0x8000_0000, "registers")
+    await b.write_params(a, bb, n, r)
+    t_s = await b.start_job(job)
+    info = await b.finish_job(job, t_s, "uploaded job")
+    b.check_results(job, info, "uploaded job")
+    # the mailbox by word: STAGE_ADDR selects, each STAGE_DATA read moves it on, words >= 3 read 0
+    await b.reg_write(STAGE_ADDR, 1)
+    w1 = await b.reg_read(STAGE_DATA)
+    assert w1 == job.want[1], f"STAGE_ADDR 1: STAGE_DATA {w1:#x}, expected sum(A) {job.want[1]:#x}"
+    sa = await b.reg_read(STAGE_ADDR)
+    assert sa == 2, f"STAGE_ADDR reads {sa} after one STAGE_DATA read from 1, expected 2"
+    w2 = await b.reg_read(STAGE_DATA)
+    assert w2 == job.want[2], f"STAGE_DATA word 2 {w2}, expected {job.want[2]}"
+    w3 = await b.reg_read(STAGE_DATA)
+    assert w3 == 0, f"mailbox word 3 reads {w3:#x}, expected 0"
+    jd = await b.reg_read(JOBS_DONE)
+    assert jd == 1, f"JOBS_DONE {jd} after one job"
+    st = int(dut.role_status.value)
+    stat = await b.reg_read(STATUS)
+    assert st == stat & 0x1F, f"role_status port {st:#x}, STATUS {stat:#x}"
 
 
 @cocotb.test()
-async def test_host_abi__control(dut):
-    """CONTROL start and clear, and STATUS through a job: busy (never with done), done, clear; clear and start in one
-    write; a start while done is set; a clear during a job; host_reject set by a refusal, cleared by clear and by an
-    accepted start; the results in mailbox words 4..6; the job counters."""
-    b = Bench(dut, 3202)
+async def test_host_abi__status_and_hold(dut):
+    """busy/done/host_reject through two jobs, a refused start, CONTROL.clear and clear+start; JOB_CYCLES, the beat
+    counts and the mailbox held from each done until the next done (also through the next accepted start)."""
+    b = Bench(dut, 403, RANDOM, SLOW)
     await b.start()
-    r = b.rng
-
-    def all_busy_then_done(p) -> None:
-        vals = [op.value for op in p.responses]
-        assert vals[0] == ST_BUSY | ST_ONLINE, f"first STATUS read after the accepted start {vals[0]:#x}, expected " \
-                                               f"{ST_BUSY | ST_ONLINE:#x} (busy set at the start's edge)"
-        assert all(v == ST_BUSY | ST_ONLINE for v in vals[:-1]) and vals[-1] == ST_DONE | ST_ONLINE, \
-            f"STATUS during the job {sorted(set(hex(v) for v in vals))}, expected {ST_BUSY | ST_ONLINE:#x} until " \
-            f"{ST_DONE | ST_ONLINE:#x}"
-
-    j1 = make_job(r, "j1", 0x0100_0000, 0x0200_1000, 3000, 0x0300_0000)
-    await b.run_job(j1, polls_check=all_busy_then_done)
-    await status_is(b, ST_DONE | ST_ONLINE, "after j1's done")
-    await results_in_mailbox(b, j1, "after j1")
-    await b.write(CONTROL, CTL_CLEAR)
-    await status_is(b, ST_ONLINE, "after CONTROL.clear")
-    await results_in_mailbox(b, j1, "after CONTROL.clear")
-
-    j2 = make_job(r, "j2", 0x0400_0F80, 0x0500_0000, 777, 0x0600_1000)
-    await b.run_job(j2, clear=False, polls_check=all_busy_then_done, via="alias")   # parameters via 32..35
-    await status_is(b, ST_DONE | ST_ONLINE, "after j2")
-    j3 = make_job(r, "j3_clear_and_start", 0x0700_0000, 0x0800_0000, 129, 0x0900_0000)
-    await b.run_job(j3, clear=False, control=CTL_CLEAR | CTL_START, polls_check=all_busy_then_done)
-    j4 = make_job(r, "j4_start_while_done", 0x0A00_1000, 0x0B00_1000, 64, 0x0C00_0000)
-    await b.run_job(j4, clear=False, polls_check=all_busy_then_done, via="alias")
-    await results_in_mailbox(b, j4, "after j4")
-
-    j5 = make_job(r, "j5_clear_during", 0x0D00_0000, 0x0E00_1000, 20000, 0x0F00_0000)
-    start = await b.begin_job(j5)
-    p = await b.bus.poll(STATUS, lambda v: v & ST_BUSY, 4)
-    assert p.hit is not None, "STATUS.busy not read 1 after j5's start"
-    await b.write(CONTROL, CTL_CLEAR)
-    await status_is(b, ST_BUSY | ST_ONLINE, "after CONTROL.clear during a job (it never affects a running job)")
-    await b.finish_job(j5, start)
-    await status_is(b, ST_DONE | ST_ONLINE, "after j5")
-    await results_in_mailbox(b, j5, "after j5")
-
-    await b.set_mailbox(0x1000_0000, 0x1100_0000, 0, 0x1200_0000)
-    await b.write(CONTROL, CTL_START)
-    await b.shell_cycles(4)
-    await status_is(b, ST_DONE | ST_REJECT | ST_ONLINE, "after a refused start with done set")
-    w = await b.read_words(4, 3)
-    assert w == [j5.dot & M64, j5.suma & M64, j5.N], f"mailbox words 4..6 {[hex(x) for x in w]} after a refusal, " \
-                                                     f"expected j5's results"
-    await b.write(CONTROL, CTL_CLEAR)
-    await status_is(b, ST_ONLINE, "after CONTROL.clear (done and host_reject cleared)")
-    await b.write(CONTROL, CTL_START)
-    await b.shell_cycles(4)
-    await status_is(b, ST_REJECT | ST_ONLINE, "after a refused start with done clear")
-    cause = await b.read(REJECT_CAUSE)
-    assert cause == 1, f"REJECT_CAUSE {cause:#x}, expected 0x1 (N = 0)"
-    j6 = make_job(r, "j6_after_reject", 0x1300_0000, 0x1400_0000, 1, 0x1500_0000, -32768, 32767)
-    await b.run_job(j6, clear=False, polls_check=all_busy_then_done)   # host_reject cleared by the accepted start
-    await status_is(b, ST_DONE | ST_ONLINE, "after j6")
-    await results_in_mailbox(b, j6, "after j6")
-    counts = [await b.read(i) for i in (JOBS_STARTED, JOBS_DONE, STARTS_REFUSED)]
-    assert counts == [6, 6, 2], f"JOBS_STARTED, JOBS_DONE, STARTS_REFUSED read {counts}, expected [6, 6, 2]"
-    dot_bits = await b.read_words(4, 1)
-    assert s64(dot_bits[0]) == j6.dot, f"DOT word {dot_bits[0]:#x} as int64 {s64(dot_bits[0])}, expected {j6.dot}"
-    latency_one(b)
+    await check_status(b, ST_ONLINE, "after reset")
+    n1, a1, b1, r1 = 9000, 0x3000_0000, 0x3100_0000, 0x3200_0000
+    job1 = await uploaded_job(b, a1, b1, n1, r1, 0x4000_0000, "job 1")
+    await b.write_params(a1, b1, n1, r1)
+    zero = await snapshot(b)
+    assert all(v == 0 for v in zero.values()), f"before any job: {zero}"
+    t_s = await b.start_job(job1)
+    await check_status(b, ST_BUSY | ST_ONLINE, "right after job 1's accepted start")
+    await held_all(b, zero, "job 1 running")
+    await check_status(b, ST_BUSY | ST_ONLINE, "job 1 still running (slow DIMM B)")
+    info1 = await b.finish_job(job1, t_s, "job 1")
+    b.check_results(job1, info1, "job 1")
+    await check_status(b, ST_DONE | ST_ONLINE, "after job 1")
+    s1 = await snapshot(b)
+    assert s1[("mbx", 0)] == job1.want[0] and s1[DDR_A_BEATS] + s1[DDR_B_BEATS] == sum(job1.expect_beats) and \
+        s1[JOB_CYCLES] > 0, f"job 1's values {s1}"
+    # a refused start: host_reject, done kept, values held
+    await b.reg_write(N_REG, 0)
+    await b.reg_write(CONTROL, 1)
+    await check_status(b, ST_DONE | ST_HREJ | ST_ONLINE, "after a refused start (N = 0) following job 1")
+    await held_all(b, s1, "after the refused start")
+    # clear: done and host_reject to 0, values held
+    await b.reg_write(CONTROL, 2)
+    await check_status(b, ST_ONLINE, "after CONTROL.clear")
+    await held_all(b, s1, "after CONTROL.clear")
+    # refused again, then an accepted start clears host_reject; values held while job 2 runs
+    await b.reg_write(CONTROL, 1)
+    await check_status(b, ST_HREJ | ST_ONLINE, "refused start (N = 0)")
+    n2, a2, b2, r2 = 7000, 0x3300_0040, 0x3300_0040, 0x3400_1040
+    job2 = await uploaded_job(b, a2, b2, n2, r2, 0x5000_0000, "job 2 (A == B)", eq=True)
+    await b.write_params(a2, b2, n2, r2)
+    t_s = await b.start_job(job2)
+    await check_status(b, ST_BUSY | ST_ONLINE, "right after job 2's accepted start (host_reject cleared)")
+    await held_all(b, s1, "job 2 running")
+    info2 = await b.finish_job(job2, t_s, "job 2")
+    b.check_results(job2, info2, "job 2")
+    s2 = await snapshot(b)
+    assert s2 != s1, "job 2's values equal job 1's"
+    # done is cleared by the next accepted start, and clear+start in one write is a clear then an accepted start
+    n3, a3, b3, r3 = 129, 0x3500_0000, 0x3500_1000, 0x3600_0000
+    job3 = await uploaded_job(b, a3, b3, n3, r3, 0x6000_0000, "job 3")
+    await b.write_params(a3, b3, n3, r3)
+    await check_status(b, ST_DONE | ST_ONLINE, "before job 3")
+    t_s = await b.start_job(job3, control=3)
+    st = await check_status(b, ST_ONLINE, "right after clear+start of job 3", mask=ST_DONE | ST_HREJ | ST_ONLINE)
+    info3 = await b.finish_job(job3, t_s, "job 3")
+    b.check_results(job3, info3, "job 3")
+    jd = await b.reg_read(JOBS_DONE)
+    assert jd == 3, f"JOBS_DONE {jd} after three jobs"
 
 
 @cocotb.test()
-async def test_host_abi__loader(dut):
-    """DMA_* at 16..21: host transfers to flat addresses in a page, across pages (DIMMs), across flat 2 GiB, above
-    2 GiB and ending at the 4 GiB top land at DIMM X[12], DIMM byte {X[31:13], X[11:0]}, nothing else written;
-    dma_busy during; a job on vectors the loader placed; a DMA while a job runs is refused."""
-    b = Bench(dut, 3303)
+async def test_host_abi__dma(dut):
+    """The loader: dma_busy while an upload runs, DMA_STATUS done and DMA_COMPLETED, DDR holding the host's bytes
+    (several chunks, both DIMMs, half beats); an upload started while a job runs is refused (DMA_STATUS bit 22) and
+    writes nothing."""
+    b = Bench(dut, 405, FAST, SLOW)
     await b.start()
-    r = b.rng
-    transfers = [
-        (0x0001_0000, 0x0000_0000, 64),
-        (0x0002_0040, 0x0000_1F80, 256),          # last 128 bytes of a DIMM A page, then DIMM B
-        (0x0003_0000, 0x0123_4000, 8192),         # two pages
-        (0x0004_0000, 0x7FFF_FF00, 512),          # across flat 2 GiB
-        (0x0005_0000, 0xA000_0FC0, 4096),         # above 2 GiB, 64-byte offset, across a page
-        (0x0006_0000, FLAT - 4096, 4096),         # ends at the 4 GiB top
-        (0x0007_0040, 0xC000_0040, 192),
-        (0x0008_0000, 0x0200_0000, 65536),
-    ]
-    for host, ddr, count in transfers:
-        await b.dma(host, ddr, count)
-        await status_is(b, ST_ONLINE, f"after the DMA to {ddr:#x}")
-    job = make_job(r, "dma_loaded", 0x0500_0F80, 0xB000_1000, 3001, 0xD000_0000)
-    host = 0x100_0000
-    for x, data in b.layout(job):
-        await b.dma_load(x, data, host)
-        host += (len(data) + 4095) & ~4095
-    await b.run_job(job, layout=False)
-    # a DMA while a job runs: refused by the loader, nothing written
-    long = make_job(r, "long", 0x0600_0000, 0x0700_1000, 20000, 0x0800_0000)
-    start = await b.begin_job(long)
-    p = await b.bus.poll(STATUS, lambda v: v & ST_BUSY, 4)
-    assert p.hit is not None, "STATUS.busy not read 1 after the job's start"
-    b.shell.reset()
-    await b.write(DMA_CONTROL, DMA_CLEAR)
-    for idx, v in ((DMA_HOST_ADDR, 0x200_0000), (DMA_DDR_ADDR, 0x0900_0000), (DMA_BYTE_COUNT, 4096)):
-        await b.write(idx, v)
-    await b.write(DMA_CONTROL, DMA_START)
-    p = await b.bus.poll(DMA_STATUS, lambda v: v & DMA_ST_DONE, 200)
-    assert p.hit is not None, "a DMA started while a job runs: DMA_STATUS never done (refused)"
-    assert p.hit.value == DMA_ST_DONE | DMA_E_REFUSED, \
-        f"DMA during a job: DMA_STATUS {p.hit.value:#x}, expected {DMA_ST_DONE | DMA_E_REFUSED:#x} (refused)"
-    v = await b.read(DMA_COMPLETED)
-    assert v == 0, f"DMA during a job: DMA_COMPLETED {v}, expected 0"
-    assert not b.shell.cmds, f"DMA during a job issued host reads {b.shell.cmds[:3]}"
-    st = await b.read(STATUS)
-    assert st & ST_BUSY, f"STATUS {st:#x}: the job ended before the DMA's refusal was checked (bench too short)"
-    await b.finish_job(long, start)
-    latency_one(b)
-
-
-@cocotb.test()
-async def test_host_abi__ddr_online(dut):
-    """comp_reset held: STATUS.ddr_online 0 and a valid start refused with REJECT_CAUSE bit 10 alone; released:
-    ddr_online 1, then a job gives the reference result."""
-    b = Bench(dut, 3404)
-    await b.start(release_comp=False)
-    await b.shell_cycles(50)
-    await status_is(b, 0, "comp_reset held (DDR offline)")
-    job = make_job(b.rng, "after_online", 0x0100_0000, 0x0200_1000, 1000, 0x0300_0000)
-    await b.set_mailbox(job.A, job.B, job.N, job.R)
-    await b.write(CONTROL, CTL_START)
-    await b.shell_cycles(4)
-    await status_is(b, ST_REJECT, "after a start while DDR is offline")
-    cause = await b.read(REJECT_CAUSE)
-    assert cause == 1 << 10, f"REJECT_CAUSE {cause:#x} for a valid start while DDR is offline, expected 0x400"
-    refused = await b.read(STARTS_REFUSED)
-    assert refused == 1, f"STARTS_REFUSED {refused}, expected 1"
-    await b.comp_cycles(5)
-    dut.comp_reset.value = 0
-    await b.wait_online()
-    await status_is(b, ST_REJECT | ST_ONLINE, "after comp_reset fell")
-    await b.run_job(job)
-    await status_is(b, ST_DONE | ST_ONLINE, "after the job")
-    w = await b.read_words(4, 3)
-    assert w == [job.dot & M64, job.suma & M64, job.N], f"mailbox words 4..6 {[hex(x) for x in w]}"
+    # a 12 KiB upload starting mid-beat, across both DIMMs
+    data = bytes(b.rng.randint(0, 255) for _ in range(12288))
+    host, ddr = 0x10_0040, 0x4000_0FC0
+    b.host_load(host, data)
+    await b.upload_start(host, ddr, len(data))
+    await check_status(b, ST_DMA_BUSY | ST_ONLINE, "right after DMA_CONTROL start")
+    await b.upload_finish(ddr, data, "12 KiB upload")
+    await check_status(b, ST_ONLINE, "after the upload")
+    # a job on uploaded data
+    n, a, bb, r = 20000, 0x4100_0000, 0x4200_0000, 0x4300_0000
+    job = await uploaded_job(b, a, bb, n, r, 0x20_0000, "dma job")
+    await b.write_params(a, bb, n, r)
+    t_s = await b.start_job(job)
+    # while it runs, an upload is refused and writes nothing
+    b.host_load(0x90_0000, bytes(4096))
+    b.dma_cmds = []
+    await b.reg_write(DMA_CONTROL, 0x4)
+    await b.reg_write(DMA_HOST_ADDR, 0x90_0000)
+    await b.reg_write(DMA_DDR_ADDR, 0x4400_0000)
+    await b.reg_write(DMA_BYTE_COUNT, 4096)
+    await b.reg_write(DMA_CONTROL, 0x1)
+    st = 0
+    for _ in range(200):
+        st = await b.reg_read(DMA_STATUS)
+        if st & DMA_DONE:
+            break
+    assert st & DMA_DONE and st & DMA_REFUSED, f"DMA_STATUS {st:#x} for an upload started while a job runs: " \
+                                               f"expected done with bit 22 (refused)"
+    comp = await b.reg_read(DMA_COMPLETED)
+    assert comp == 0, f"DMA_COMPLETED {comp} for a refused upload"
+    assert not b.dma_cmds, f"a refused upload issued host reads {b.dma_cmds[:3]}"
+    info = await b.finish_job(job, t_s, "dma job")
+    b.check_results(job, info, "dma job")

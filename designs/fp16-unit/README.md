@@ -16,6 +16,8 @@ IEEE 754 binary16 add, subtract and multiply, on the board and on sky130hd.
 | Timing | 4 corners closed at 100 MHz; design paths setup +5.842 ns |
 | ASIC | sky130hd, tt corner, 10.0 ns clock: fmax 148.0 MHz · 25,294 µm² · 2,493 cells · 2.89 mW; the delivered route has 54 max slew violations, 2 max capacitance violations |
 | Mutation | 337 mutants, 283 caught; 54 not caught at delivery (after 2 later runs). The report does not judge them. |
+| RTL | 2 files, 413 lines |
+| Time | 3 h 45 min effective (4 h 2 min wall) |
 
 ## Not met
 

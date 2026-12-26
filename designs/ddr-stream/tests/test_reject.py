@@ -1,196 +1,212 @@
-"""REJECT: a start is refused (STATUS.host_reject, no DDR read or write, no result, the last job's counters
-unchanged) for N = 0 or > 8 Mi, an A, B or R not a multiple of 128, a vector or the result past the 4 GiB flat DDR,
-while a host DMA runs or while a job is busy. REJECT_CAUSE is held to spec/architecture.md section 3's formula.
-Through the ports of dotprod_role (tests/dotprod_bench.py)."""
-
-from __future__ import annotations
+"""REJECT: a start with bad parameters (N = 0 or > 8,388,608, an address not a multiple of 64, a vector or the result
+block past 4 GiB), while busy, while an upload runs, or with the DDR offline is refused: STATUS.host_reject, the
+cause bits of spec §4 in REJECT_CAUSE, STARTS_REJECTED + 1, no DDR command; a job running meanwhile completes exactly.
+The DDR model fails the test on any command no accepted job explains."""
 
 import cocotb
+from cocotb.triggers import ReadOnly, RisingEdge
 
-from dotprod_bench import (BEAT, CONTROL, CTL_CLEAR, CTL_START, DIAGS, DDR_A_BEATS, DDR_B_BEATS, FLAT, JOB_CYCLES,
-                           JOBS_DONE, JOBS_STARTED, M64, MAXN, REG_NAMES, REJECT_CAUSE, STARTS_REFUSED, STATUS,
-                           ST_BUSY, ST_DMA_BUSY, ST_DONE, ST_ONLINE, ST_REJECT, Bench, make_job, nbeats,
-                           reject_cause)
+from dot_bench import (CONTROL, FAST, FLAT, JOBS_DONE, NMAX, RANDOM, REJECT_CAUSE, SLOW, STARTS_REJECTED,
+                       ST_BUSY, ST_DONE, ST_DMA_BUSY, ST_HREJ, ST_ONLINE, STATUS, Bench, rand_values, reject_cause,
+                       region, result_addr, run_case)
 
-TOP = "dotprod_role"
-METRICS: dict = {}
+TOP = "ddr_dot_role"
 
-HELD = (JOB_CYCLES, DDR_A_BEATS, DDR_B_BEATS, JOBS_STARTED, JOBS_DONE) + DIAGS
-
-
-async def snapshot(b: Bench) -> dict:
-    s = {i: await b.read(i) for i in HELD}
-    w = await b.read_words(4, 3)
-    s.update({"mailbox word 4": w[0], "mailbox word 5": w[1], "mailbox word 6": w[2]})
-    return s
+GOOD = (0x1000_0000, 0x1100_1000, 1000, 0x1200_0040)
 
 
-async def refuse(b: Bench, A: int, B: int, N: int, R: int, what: str, *, busy: bool = False,
-                 dma_busy: bool = False, quiet: int = 100) -> None:
-    """One start the role must refuse: STATUS, REJECT_CAUSE, STARTS_REFUSED, everything else unchanged, no DDR
-    read (the DDR model fails at once on a read, and on any write the test does not allow)."""
-    want_cause = reject_cause(A, B, N, R, busy=busy, dma_busy=dma_busy)
-    assert want_cause, f"bench: {what} is no refusal case"
-    case = f"{what} (A {A:#x}, B {B:#x}, N {N:#x}, R {R:#x})"
-    before = await snapshot(b)
-    refused0 = await b.read(STARTS_REFUSED)
-    await b.set_mailbox(A, B, N, R)
-    status0 = await b.read(STATUS)
-    assert bool(status0 & ST_BUSY) == busy and bool(status0 & ST_DMA_BUSY) == dma_busy, \
-        f"{case}: STATUS {status0:#x} before the start (bench expected busy {busy}, dma_busy {dma_busy})"
-    want_status = status0 | ST_REJECT
-    b.ddr.mark()
-    b.bus.submit("w", CONTROL, CTL_START)
-    p = await b.bus.poll(STATUS, lambda v: v & ST_REJECT, 40)
-    last = hex(p.responses[-1].value) if p.responses else None
-    assert p.hit is not None, f"{case}: STATUS.host_reject not set within 40 cycles of the start (last STATUS " \
-                              f"{last}, before the start {status0:#x})"
-    for op in p.responses:
-        assert op.value == (want_status if op is p.hit else status0), \
-            f"{case}: STATUS {op.value:#x} after the refused start, expected {want_status:#x} (host_reject set, " \
-            f"busy, done and dma_busy as they were: {status0:#x})"
-    cause = await b.read(REJECT_CAUSE)
-    assert cause == want_cause, f"{case}: REJECT_CAUSE {cause:#x}, expected {want_cause:#x} (spec section 3)"
-    refused = await b.read(STARTS_REFUSED)
-    assert refused == (refused0 + 1) & M64, f"{case}: STARTS_REFUSED {refused}, expected {refused0 + 1}"
-    words = await b.read_words(0, 4)
-    assert words == [A & M64, B & M64, N & M64, R & M64], \
-        f"{case}: mailbox words 0..3 read {[hex(w) for w in words]} after the refusal, not as written"
-    after = await snapshot(b)
-    for k in before:
-        name = REG_NAMES.get(k, k) if isinstance(k, int) else k
-        assert after[k] == before[k], f"{case}: {name} changed by a refused start: {before[k]:#x} -> {after[k]:#x}"
-    if quiet:
-        await b.expect_quiet(quiet, f"{case}: after the refused start")
-        if not busy and not dma_busy:
-            st = await b.read(STATUS)
-            assert st == want_status, f"{case}: STATUS {st:#x} {quiet} cycles after the refusal, expected " \
-                                      f"{want_status:#x}"
+async def refused(b: Bench, a: int, bb: int, n: int, r: int, what: str, busy=False, dma_busy=False, online=True,
+                  control: int = 1, status_before: int | None = None) -> None:
+    want = reject_cause(a, bb, n, r, busy, dma_busy, online)
+    assert want, f"{what}: the bench's case is not a refused one"
+    sr0 = await b.reg_read(STARTS_REJECTED)
+    jd0 = await b.reg_read(JOBS_DONE)
+    await b.write_params(a, bb, n, r)
+    await b.reg_write(CONTROL, control)
+    st = await b.reg_read(STATUS)
+    assert st & ST_HREJ, f"{what}: STATUS {st:#x} right after the start: host_reject not set (cause {want:#x})"
+    if not busy:
+        assert st & ST_BUSY == 0, f"{what}: STATUS {st:#x}: busy after a refused start"
+    if status_before is not None:
+        assert st & ST_DONE == status_before & ST_DONE, \
+            f"{what}: STATUS {st:#x}: done changed by a refused start (was {status_before:#x})"
+    cause = await b.reg_read(REJECT_CAUSE)
+    assert cause == want, f"{what}: REJECT_CAUSE {cause:#x}, expected {want:#x} (spec §4) for A={a:#x} B={bb:#x} " \
+                          f"N={n:#x} R={r:#x}"
+    sr1 = await b.reg_read(STARTS_REJECTED)
+    assert sr1 == sr0 + 1, f"{what}: STARTS_REJECTED {sr0} -> {sr1}, expected + 1"
+    if not busy:
+        await b.comp_cycles(400)            # the DDR model fails the test on any command meanwhile
+        st = await b.reg_read(STATUS)
+        assert st & (ST_BUSY | ST_HREJ) == ST_HREJ, f"{what}: STATUS {st:#x} 400 comp cycles after the refused start"
+        jd1 = await b.reg_read(JOBS_DONE)
+        assert jd1 == jd0, f"{what}: JOBS_DONE {jd0} -> {jd1} after a refused start"
 
 
 @cocotb.test()
 async def test_reject__params(dut):
-    """Every parameter rule: N = 0 and > 8 Mi (bits above the 24 the command carries), A, B, R misaligned, a vector
-    or the result past the 4 GiB top (one beat past included), addresses >= 2^32, combinations; refusals with done
-    set and clear; then the accepted boundaries and the clearing of host_reject."""
-    b = Bench(dut, 1101)
+    """Every parameter rule of spec §4 alone, at its boundary, and several at once; each refused start leaves no DDR
+    access; the accepted boundaries (A + 2N = 2^32, R = 2^32 - 64, N = 8,388,608 checked as legal) are accepted."""
+    b = Bench(dut, 501)
     await b.start()
-    r = b.rng
-    A0, B0, N0, R0 = 0x0010_0000, 0x0020_1000, 1000, 0x0030_0000
-    top1 = FLAT - BEAT * nbeats(N0) + BEAT
+    a0, b0, n0, r0 = GOOD
     cases = [
-        ("N = 0", A0, B0, 0, R0),
-        ("N = 8 Mi + 1", A0, B0, MAXN + 1, R0),
-        ("N = 2^24", A0, B0, 1 << 24, R0),
-        ("N = 2^32 + 1", A0, B0, (1 << 32) + 1, R0),
-        ("N = 2^63", A0, B0, 1 << 63, R0),
-        ("N = all ones", A0, B0, M64, R0),
-        ("A + 1", A0 + 1, B0, N0, R0),
-        ("A + 8", A0 + 8, B0, N0, R0),
-        ("A + 64", A0 + 64, B0, N0, R0),
-        ("B + 64", A0, B0 + 64, N0, R0),
-        ("B + 2", A0, B0 + 2, N0, R0),
-        ("R + 8", A0, B0, N0, R0 + 8),
-        ("R + 64", A0, B0, N0, R0 + 64),
-        ("R + 1", A0, B0, N0, R0 + 1),
-        ("A one beat past the 4 GiB top", top1, B0, N0, R0),
-        ("B one beat past the 4 GiB top", A0, top1, N0, R0),
-        ("A in the top beat, N = 65 (two beats)", FLAT - BEAT, B0, 65, R0),
-        ("A = 0xFFFFFFC0, N = 1 (misaligned at the top)", 0xFFFF_FFC0, B0, 1, R0),
-        ("N = 8 Mi, A one beat past the top", FLAT - BEAT * nbeats(MAXN) + BEAT, B0, MAXN, R0),
-        ("N = 8 Mi, R = 2^32", A0, B0, MAXN, FLAT),
-        ("R = 0xFFFFFFC0", A0, B0, N0, 0xFFFF_FFC0),
-        ("A = 2^32 + 0x1000", (1 << 32) + 0x1000, B0, N0, R0),
-        ("B = 2^40 + 0x2000", A0, (1 << 40) + 0x2000, N0, R0),
-        ("R with bit 63", A0, B0, N0, (1 << 63) | 0x4000),
-        ("N = 0, A = 2^32 (length bits gated on a valid N)", FLAT, B0, 0, R0),
-        ("N = 0, A in the top beat", FLAT - BEAT, B0, 0, R0),
-        ("N = 8 Mi + 5, A and B in the top beat", FLAT - BEAT, FLAT - BEAT, MAXN + 5, R0),
-        ("N = 0, A, B, R misaligned", A0 + 1, B0 + 2, 0, R0 + 3),
-        ("everything wrong", M64, (1 << 33) | 0x40, MAXN + 1, M64 - 7),
-        ("random words", r.getrandbits(64), r.getrandbits(64), r.getrandbits(64), r.getrandbits(64)),
+        (a0, b0, 0, r0, "N = 0"),
+        (a0, b0, NMAX + 1, r0, "N = 8,388,609"),
+        (a0, b0, 1 << 63, r0, "N = 2^63"),
+        (a0, b0, (1 << 24) + 5, r0, "N = 2^24 + 5 (low 24 bits legal)"),
+        (a0 + 32, b0, n0, r0, "A mod 64 = 32"),
+        (a0 + 2, b0, n0, r0, "A mod 64 = 2"),
+        (a0, b0 + 0x10, n0, r0, "B mod 64 = 16"),
+        (a0, b0, n0, r0 + 8, "R mod 64 = 8"),
+        (0xFFFF_FFC0, b0, 33, r0, "A + 2N = 2^32 + 2"),
+        (FLAT + 0x40, b0, 1, r0, "A = 2^32 + 0x40 (low 32 bits legal)"),
+        (a0, FLAT - 2 * 1000 + 64, 1000, r0, "B + 2N = 2^32 + 64"),
+        (a0, (1 << 40) | b0, n0, r0, "B >= 2^32"),
+        (a0, b0, n0, FLAT, "R = 2^32"),
+        (a0, b0, n0, (1 << 33) | r0, "R >= 2^32 (low 32 bits legal)"),
+        (a0, b0, 0, FLAT, "N = 0 and R = 2^32"),
+        (FLAT + 2, b0 + 1, 0, r0 + 4, "N = 0, A, B, R misaligned, A >= 2^32"),
+        (FLAT - 64, FLAT - 64, NMAX + 1, r0, "N too big: A, B near the top (range bits not judged)"),
+        (0xFFFF_0000, 0x0, NMAX, r0, "N = max, A + 2N past 2^32"),
     ]
-    njob = 0
-    for i, (what, A, B, N, R) in enumerate(cases):
-        if i % 5 == 0:
-            n = r.choice([1, 37, 64, 200, 1500])
-            job = make_job(r, f"before_{i}", 0x0100_0000 + njob * 0x0010_0000, 0x0180_0000 + njob * 0x0010_1000,
-                           n, 0x01F0_0000 + njob * 0x1000)
-            njob += 1
-            await b.run_job(job)                       # done set, the counters this job's
-        else:
-            await b.write(CONTROL, CTL_CLEAR)
-            st = await b.read(STATUS)
-            assert st == ST_ONLINE, f"STATUS {st:#x} after CONTROL.clear, expected {ST_ONLINE:#x} (done and " \
-                                    f"host_reject cleared)"
-        await refuse(b, A, B, N, R, what)
-    n = 2500
-    job = make_job(r, "b_ends_at_top", 0x0500_0F80, FLAT - BEAT * nbeats(n), n, 0xFFFF_0000)
-    await b.run_job(job, clear=False)                  # accepted: host_reject (set) cleared by the start
-    st = await b.read(STATUS)
-    assert st == ST_DONE | ST_ONLINE, f"STATUS {st:#x} after an accepted job that followed a refusal, expected " \
-                                      f"{ST_DONE | ST_ONLINE:#x}"
-    job = make_job(r, "a_ends_at_top_n64", FLAT - BEAT * nbeats(64), 0x0600_0000, 64, 0x0700_0000)
-    await b.run_job(job)                               # A's one beat ends exactly at 4 GiB (N = 65 was refused)
-    job = make_job(r, "r_top_beat", 0x0800_0000, 0x0900_1000, 300, FLAT - BEAT)
-    await b.run_job(job)                               # R + 128 = 2^32 exactly
-    started = await b.read(JOBS_STARTED)
-    assert started == njob + 3, f"JOBS_STARTED {started}, expected {njob + 3}"
+    for k, (a, bb, n, r, what) in enumerate(cases):
+        await refused(b, a, bb, n, r, f"refused case {k} ({what})")
+        if k % 3 == 2:
+            await b.reg_write(CONTROL, 2)
+            st = await b.reg_read(STATUS)
+            assert st & (ST_HREJ | ST_DONE | ST_BUSY) == 0, f"STATUS {st:#x} after CONTROL.clear"
+    # clear + start in one write, refused: host_reject set again after the clear
+    await refused(b, a0, b0, 0, r0, "clear+start with N = 0", control=3)
+    # accepted boundaries, exact results
+    for k, (a, bb, n, r) in enumerate([(0xFFFF_FFC0, 0x1300_0040, 32, 0xFFFF_FF00 - 0x100),
+                                       (0x1400_0000, 0x1500_0040, 2048, FLAT - 64)]):
+        va, vb = rand_values(b.rng, n), rand_values(b.rng, n)
+        what = f"accepted boundary {k}: A={a:#x} B={bb:#x} N={n} R={r:#x}"
+        job, info = await b.run_job(a, bb, n, r, va, vb, what)
+        b.check_results(job, info, what)
+        st = info["status"]
+        assert st & ST_HREJ == 0, f"{what}: STATUS {st:#x}: host_reject after an accepted start"
+        cause = await b.reg_read(REJECT_CAUSE)
+        assert cause == 0, f"{what}: REJECT_CAUSE {cause:#x} after an accepted start, expected 0"
+    await refused(b, a0, b0, n0, r0 + 0x20, "refused after done", status_before=ST_DONE)
 
 
 @cocotb.test()
-async def test_reject__while_dma(dut):
-    """A valid start while a 32 KiB host DMA runs is refused with cause bit 9 alone (N = 0 adds bit 0); the
-    transfer lands exactly; no read, no result."""
-    b = Bench(dut, 1202)
+async def test_reject__busy(dut):
+    """A start while a job runs (other, legal parameters) is refused with BUSY; the job completes exactly with its own
+    parameters; done and host_reject then both read 1."""
+    b = Bench(dut, 503, RANDOM, SLOW)
     await b.start()
-    r = b.rng
-    await b.run_job(make_job(r, "before", 0x0800_0000, 0x0900_0000, 700, 0x0A00_0000))
-    await b.write(CONTROL, CTL_CLEAR)
-    host, ddr, count = 0x40_0000, 0x0B00_0F80, 32 * 1024
-    job = make_job(r, "during_dma", 0x0C00_0000, 0x0D00_1000, 900, 0x0E00_0000)
-    for x, data in b.layout(job):
-        b.put(x, data)                                 # the refused job's data and poisoned result beat
-    await b.dma_start(host, ddr, count, see_busy=True)
-    await refuse(b, job.A, job.B, job.N, job.R, "valid start while a DMA runs", dma_busy=True, quiet=60)
-    await refuse(b, job.A, job.B, 0, job.R, "N = 0 while a DMA runs", dma_busy=True, quiet=0)
-    st = await b.read(STATUS)
-    assert st & ST_DMA_BUSY, f"STATUS {st:#x}: the DMA ended before the refusals were checked (bench too short)"
-    await b.dma_finish(host, ddr, count)
-    await b.expect_quiet(50, "after the DMA")
-    b.compare("after the starts refused during the DMA")
-    await b.run_job(job)                               # the same job, now accepted
+    n = 20000
+    a, bb, r = region(0), region(0) + 0x0100_1000, result_addr(b.rng, 0)
+    va, vb = rand_values(b.rng, n), rand_values(b.rng, n)
+    job = b.prepare(a, bb, n, r, va, vb)
+    await b.write_params(a, bb, n, r)
+    t_s = await b.start_job(job)
+    st = await b.reg_read(STATUS)
+    assert st & ST_BUSY, f"STATUS {st:#x} after an accepted start"
+    # other legal parameters, then a start
+    await refused(b, region(1), region(1) + 64, 999, result_addr(b.rng, 1), "start while busy", busy=True)
+    st = await b.reg_read(STATUS)
+    assert st & (ST_BUSY | ST_HREJ) == ST_BUSY | ST_HREJ, f"STATUS {st:#x}: expected busy and host_reject"
+    info = await b.finish_job(job, t_s, "the job a busy start did not disturb")
+    b.check_results(job, info, "the job a busy start did not disturb")
+    assert job.n_outside == 0, f"{job.n_outside} beats read outside the running job's vectors after a refused " \
+                               f"busy start (first rule violation: {job.violations[:1]})"
+    assert info["status"] & (ST_DONE | ST_HREJ) == ST_DONE | ST_HREJ, \
+        f"STATUS {info['status']:#x} at done: expected done and host_reject both set"
 
 
 @cocotb.test()
-async def test_reject__while_busy(dut):
-    """A start while a job is busy is refused with bit 8 alone (N = 0 adds bit 0); busy stays, the counters stay
-    the last job's; the running job's result is right and at its own R, the refused R untouched."""
-    b = Bench(dut, 1303, ddr_cfg={"p_valid": 0.25, "p_ready": 0.5})
+async def test_reject__start_barrage(dut):
+    """CONTROL.start written every shell cycle from a job's start through its done: each start whose edge saw busy
+    (the role_status port's value before the edge, spec §1/§4) is refused, the done edge itself included; the first
+    after done is accepted and runs the next job (parameters written while the first ran) exactly."""
+    b = Bench(dut, 505, FAST, FAST)
     await b.start()
-    r = b.rng
-    await b.run_job(make_job(r, "first", 0x1000_0000, 0x1100_0000, 300, 0x1200_0000))
-    long = make_job(r, "long", 0x1300_0000, 0x1400_1000, 60000, 0x1500_0000)
-    other = make_job(r, "refused", 0x1600_0000, 0x1700_0000, 5000, 0x1800_0000)
-    for x, data in b.layout(other):
-        b.put(x, data)
-    start = await b.begin_job(long)
-    p = await b.bus.poll(STATUS, lambda v: v & ST_BUSY, 4)
-    assert p.hit is not None and p.hit.value == ST_BUSY | ST_ONLINE, \
-        f"STATUS {[hex(o.value) for o in p.responses]} after the accepted start, expected {ST_BUSY | ST_ONLINE:#x}"
-    await refuse(b, other.A, other.B, other.N, other.R, "valid start while a job is busy", busy=True, quiet=40)
-    await refuse(b, other.A, other.B, 0, other.R, "N = 0 while a job is busy", busy=True, quiet=0)
-    st = await b.read(STATUS)
-    assert st & ST_BUSY, f"STATUS {st:#x}: the job ended before the refusals were checked (bench too short)"
-    await b.finish_job(long, start, reject_set=True)
-    st = await b.read(STATUS)
-    assert st == ST_DONE | ST_REJECT | ST_ONLINE, \
-        f"STATUS {st:#x} after the job's done, expected {ST_DONE | ST_REJECT | ST_ONLINE:#x} (done; host_reject " \
-        f"from the refusals during it)"
-    started, done = await b.read(JOBS_STARTED), await b.read(JOBS_DONE)
-    assert (started, done) == (2, 2), f"JOBS_STARTED {started}, JOBS_DONE {done}; expected 2 and 2"
-    words = await b.read_words(0, 4)
-    assert words == [other.A, other.B, 0, other.R], f"mailbox words 0..3 {[hex(w) for w in words]}, expected the " \
-                                                    f"last written"
-    c = await b.read(DDR_A_BEATS) + await b.read(DDR_B_BEATS)
-    assert c == 2 * nbeats(long.N), f"the long job's beats {c}, expected {2 * nbeats(long.N)}"
+    dut = b.dut
+    n1 = 20000
+    a1, b1, r1 = region(0) + 64, region(0) + 0x0100_0000, result_addr(b.rng, 0)
+    job1 = b.prepare(a1, b1, n1, r1, rand_values(b.rng, n1), rand_values(b.rng, n1))
+    n2 = 3001
+    a2, b2, r2 = region(1), region(1) + 0x0100_1040, result_addr(b.rng, 1)
+    job2 = b.prepare(a2, b2, n2, r2, rand_values(b.rng, n2), rand_values(b.rng, n2))
+    await b.write_params(a1, b1, n1, r1)
+    sr0 = await b.reg_read(STARTS_REJECTED)
+    t_s1 = await b.start_job(job1)
+    await b.write_params(a2, b2, n2, r2)       # the snapshot of job 1 was taken at its start
+    b.jobs.append(job2)
+    job2.res_before = bytes(b.mem[(job2.res_dimm, job2.res_addr)])
+    # the barrage: drive start every cycle; sample role_status before each edge
+    pre_busy = []
+    dut.reg_write.value = 1
+    dut.reg_addr.value = CONTROL
+    dut.reg_wdata.value = 1
+    accepted_at = None
+    t_s2 = None
+    for cyc in range(20000):
+        await ReadOnly()
+        busy_before = int(dut.role_status.value) & ST_BUSY
+        await RisingEdge(dut.shell_clk)
+        if not busy_before:
+            accepted_at = cyc
+            t_s2 = b.comp_cyc
+            break
+        pre_busy.append(cyc)
+    dut.reg_write.value = 0
+    b._t_edge = -1
+    assert accepted_at is not None, "busy never fell within 20000 shell cycles of start writes"
+    assert job1.write_cyc is not None, "busy fell before job 1's result write"
+    sr1 = await b.reg_read(STARTS_REJECTED)
+    assert sr1 - sr0 == len(pre_busy), \
+        f"STARTS_REJECTED rose by {sr1 - sr0} over {len(pre_busy) + 1} start writes, {len(pre_busy)} of them on " \
+        f"edges where busy was 1 (refused), the last one after done (accepted)"
+    st = await b.reg_read(STATUS)
+    assert st & (ST_BUSY | ST_HREJ | ST_DONE) == ST_BUSY or job2.write_cyc is not None, \
+        f"STATUS {st:#x} right after the accepted start of job 2: expected busy, no done, no host_reject"
+    info2 = await b.finish_job(job2, t_s2, "job 2 (accepted after the barrage)")
+    b.check_results(job2, info2, "job 2 (accepted after the barrage)")
+    # job 1's result block is in DDR too (its mailbox was overwritten by job 2)
+    blk = b.mem_read_flat(r1, 24)
+    got = [int.from_bytes(blk[8 * k:8 * k + 8], "little") for k in range(3)]
+    assert got == list(job1.want), f"job 1's result block {got}, expected {list(job1.want)}"
+
+
+@cocotb.test()
+async def test_reject__dma_busy_and_offline(dut):
+    """A start while an upload runs is refused (bit 9) and reads nothing; a start with the DDR offline (comp_reset
+    held, no job) is refused (bit 10); after each, a job runs exactly."""
+    b = Bench(dut, 507)
+    await b.start()
+    data = bytes(b.rng.randint(1, 255) for _ in range(32768))
+    host, ddr = 0x20_0000, 0x5000_0000
+    b.host_load(host, data)
+    await b.upload_start(host, ddr, len(data))
+    a0, b0, n0, r0 = GOOD
+    st = await b.reg_read(STATUS)
+    assert st & ST_DMA_BUSY, f"STATUS {st:#x} right after an upload's start: dma_busy not set"
+    await b.write_params(a0, b0, n0, r0)
+    sr0 = await b.reg_read(STARTS_REJECTED)
+    await b.reg_write(CONTROL, 1)
+    st = await b.reg_read(STATUS)
+    cause = await b.reg_read(REJECT_CAUSE)
+    sr1 = await b.reg_read(STARTS_REJECTED)
+    assert st & ST_DMA_BUSY, f"STATUS {st:#x}: the upload had ended before the test's start; enlarge it"
+    assert st & (ST_HREJ | ST_BUSY) == ST_HREJ, f"STATUS {st:#x} after a start during an upload: expected " \
+                                                f"host_reject, not busy"
+    assert cause == 1 << 9, f"REJECT_CAUSE {cause:#x} for a start during an upload, expected {1 << 9:#x}"
+    assert sr1 == sr0 + 1, f"STARTS_REJECTED {sr0} -> {sr1}"
+    await b.upload_finish(ddr, data, "the upload a refused start did not disturb")
+    job, info, what = await run_case(b, 3, 4100, "diff", what="after the upload")
+    b.check_results(job, info, what)
+    # DDR offline
+    await b.reg_write(CONTROL, 2)
+    await b.comp_cycles(4)
+    dut.comp_reset.value = 1
+    await b.wait_status(ST_ONLINE, 0, 300, "ddr_online falling with comp_reset held")
+    await refused(b, a0, b0, n0, r0, "start with the DDR offline", online=False)
+    dut.comp_reset.value = 0
+    await b.wait_status(ST_ONLINE, ST_ONLINE, 300, "ddr_online after comp_reset released")
+    job, info, what = await run_case(b, 4, 2049, "half", what="after the DDR came back")
+    b.check_results(job, info, what)

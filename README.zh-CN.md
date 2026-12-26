@@ -29,22 +29,24 @@ Vulcan 是一个私有、闭源的 AI 硬件设计引擎，本仓库是它的公
 
 
 
+
+
 <!-- vulcan9:begin -->
 ## Vulcan 9 设计（2026 年 12 月）
 
 这一周用 Vulcan 9 下单并结束的 51 个设计，每个设计一页，附 RTL、测试和数字来源。同一个设计下过多次单的，只列最后交付的那次。只统计已经证明的结果：
 
-- **46** 个在板上通过，3 次运行的签名完全一致；
+- **47** 个在板上通过，3 次运行的签名完全一致；
 - **47** 个在整片板卡镜像上 4 个角时序全部收敛；
 - **9** 个另外做完了 sky130hd 详细布线，DRC 为 0；其中 7 个的交付布线还有 max slew 或 max cap 违例，数量写在各自页面上；
-- **4** 个有没达到或没测到的要求，**32** 个交付时还有没抓到的变异体，都在表里和各自页面上写明。
+- **3** 个有没达到或没测到的要求，**33** 个交付时还有没抓到的变异体，都在表里和各自页面上写明。
 
 | 设计 | 规模 | Shell | 上板 | 没有达到的 | 有效时间 |
 | :--- | :---: | :--- | :--- | :--- | ---: |
 | [8b/10b 编解码](designs/enc8b10b/README.zh-CN.md) | 中 | softreg | 1,595/1,595 组 × 3 次，一致 | 10 个变异体没抓到 | 8 小时 47 分 |
 | [8×8 二维反 DCT](designs/idct8x8-host/README.zh-CN.md) | 中 | softreg | 60,013/60,013 组 × 3 次，一致 | — | 6 小时 47 分 |
 | [AES-128 加密](designs/aes128-enc/README.zh-CN.md) | 中 | softreg | 5,002/5,002 组 × 3 次，一致 | 5 个变异体没抓到 | 10 小时 41 分 |
-| [DDR4 流式 int16 点积](designs/ddr-stream/README.zh-CN.md) | 中 | ddr_stream | — | BOARD；BANDWIDTH | 5 小时 10 分 |
+| [DDR4 流式 int16 点积](designs/ddr-stream/README.zh-CN.md) | 中 | ddr_stream | 21/21 组 × 3 次，一致 | 13 个变异体没抓到 | 3 小时 40 分 |
 | [以太网帧检查](designs/eth-frame-check/README.zh-CN.md) | 中 | softreg | 5,000/5,000 组 × 3 次，一致 | 9 个变异体没抓到 | 6 小时 3 分 |
 | [机器定时器与中断控制器](designs/irq-ctrl/README.zh-CN.md) | 中 | softreg | 6,000/6,000 组 × 3 次，一致 | 57 个变异体没抓到 | 7 小时 31 分 |
 | [RV32IM 执行单元](designs/rv32-exu/README.zh-CN.md) | 中 | softreg | 50,000/50,000 组 × 3 次，一致 | 3 个变异体没抓到 | 6 小时 50 分 |
@@ -56,7 +58,7 @@ Vulcan 是一个私有、闭源的 AI 硬件设计引擎，本仓库是它的公
 | [(72,64) SECDED 纠错](designs/secded64/README.zh-CN.md) | 小 | softreg | 50,000/50,000 组 × 3 次，一致 | 9 个变异体没抓到 | 6 小时 52 分 |
 | [16 项带掩码 CAM](designs/cam16/README.zh-CN.md) | 小 | softreg | 32,000/32,000 组 × 3 次，一致 | — | 5 小时 10 分 |
 | [16×16 有符号乘法器](designs/mul16s/README.zh-CN.md) | 小 | — | — | — | 4 小时 18 分 |
-| [32 位桶形移位器](designs/shifter32/README.zh-CN.md) | 小 | softreg | 14,368/14,368 组 × 3 次，一致 | 4 个变异体没抓到 | – |
+| [32 位桶形移位器](designs/shifter32/README.zh-CN.md) | 小 | softreg | 14,368/14,368 组 × 3 次，一致 | 4 个变异体没抓到 | 2 小时 42 分 |
 | [32 位最大公约数](designs/gcd32/README.zh-CN.md) | 小 | softreg | 50,000/50,000 组 × 3 次，一致 | ASIC_SS；5 个变异体没抓到 | 2 小时 36 分 |
 | [四路轮询仲裁器（形式证明）](designs/rr4/README.zh-CN.md) | 小 | — | — | 1 个变异体没抓到 | 23 分 |
 | [64 位位运算单元](designs/bitcount/README.zh-CN.md) | 小 | softreg | 30,230/30,230 组 × 3 次，一致 | — | 4 小时 58 分 |
@@ -72,7 +74,7 @@ Vulcan 是一个私有、闭源的 AI 硬件设计引擎，本仓库是它的公
 | [CRC-32 流式单元](designs/crc32-stream/README.zh-CN.md) | 小 | softreg | 100/100 组 × 3 次，一致 | 4 个变异体没抓到 | 1 小时 34 分 |
 | [频率计](designs/freq-meter/README.zh-CN.md) | 小 | softreg | 563/563 组 × 3 次，一致 | — | 6 小时 30 分 |
 | [Gray 码转换与计数](designs/gray-conv/README.zh-CN.md) | 小 | softreg | 42,401/42,401 组 × 3 次，一致 | 1 个变异体没抓到 | 4 小时 8 分 |
-| [半精度浮点单元](designs/fp16-unit/README.zh-CN.md) | 小 | softreg | 102,717/102,717 组 × 3 次，一致 | 54 个变异体没抓到 | – |
+| [半精度浮点单元](designs/fp16-unit/README.zh-CN.md) | 小 | softreg | 102,717/102,717 组 × 3 次，一致 | 54 个变异体没抓到 | 3 小时 45 分 |
 | [8 路 INT8 点积](designs/int8-dot8/README.zh-CN.md) | 小 | softreg | 2,500/2,500 组 × 3 次，一致 | 5 个变异体没抓到 | 8 小时 1 分 |
 | [整数开平方](designs/isqrt32/README.zh-CN.md) | 小 | softreg | 62,286/62,286 组 × 3 次，一致 | — | 6 小时 50 分 |
 | [机器模式 CSR 与陷阱](designs/csr-m/README.zh-CN.md) | 小 | — | — | 4 个变异体没抓到 | 5 小时 7 分 |

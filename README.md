@@ -29,22 +29,24 @@ The LLM accelerators, the designs in section 2 and the chip fleet use the same F
 
 
 
+
+
 <!-- vulcan9:begin -->
 ## Vulcan 9 designs (December 2026)
 
 51 designs ordered with Vulcan 9 this week and ended, one page each with the RTL, the tests and where every number comes from. A design ordered more than once shows its latest delivered run. Only proven results are counted:
 
-- **46** passed on the board with identical signatures in all 3 runs;
+- **47** passed on the board with identical signatures in all 3 runs;
 - **47** closed timing at all 4 corners in the full board image;
 - **9** also finished a sky130hd layout with detailed routing and 0 DRC violations; in 7 of them the delivered route still has max-slew or max-capacitance violations, counted on each page;
-- **4** have a requirement that was not met or not measured, and **32** have mutants not caught at delivery; both are listed below and on each page.
+- **3** have a requirement that was not met or not measured, and **33** have mutants not caught at delivery; both are listed below and on each page.
 
 | Design | Size | Shell | Board | Not met | Effective time |
 | :--- | :---: | :--- | :--- | :--- | ---: |
 | [8b/10b codec](designs/enc8b10b/) | medium | softreg | 1,595/1,595 groups × 3 runs, identical | 10 mutants not caught | 8 h 47 min |
 | [8×8 inverse DCT](designs/idct8x8-host/) | medium | softreg | 60,013/60,013 groups × 3 runs, identical | — | 6 h 47 min |
 | [AES-128 encryption](designs/aes128-enc/) | medium | softreg | 5,002/5,002 groups × 3 runs, identical | 5 mutants not caught | 10 h 41 min |
-| [DDR4 streaming int16 dot product](designs/ddr-stream/) | medium | ddr_stream | — | BOARD; BANDWIDTH | 5 h 10 min |
+| [DDR4 streaming int16 dot product](designs/ddr-stream/) | medium | ddr_stream | 21/21 groups × 3 runs, identical | 13 mutants not caught | 3 h 40 min |
 | [Ethernet frame checker](designs/eth-frame-check/) | medium | softreg | 5,000/5,000 groups × 3 runs, identical | 9 mutants not caught | 6 h 3 min |
 | [Machine timer and interrupt controller](designs/irq-ctrl/) | medium | softreg | 6,000/6,000 groups × 3 runs, identical | 57 mutants not caught | 7 h 31 min |
 | [RV32IM execute unit](designs/rv32-exu/) | medium | softreg | 50,000/50,000 groups × 3 runs, identical | 3 mutants not caught | 6 h 50 min |
@@ -56,7 +58,7 @@ The LLM accelerators, the designs in section 2 and the chip fleet use the same F
 | [(72,64) SECDED codec](designs/secded64/) | small | softreg | 50,000/50,000 groups × 3 runs, identical | 9 mutants not caught | 6 h 52 min |
 | [16-entry masked CAM](designs/cam16/) | small | softreg | 32,000/32,000 groups × 3 runs, identical | — | 5 h 10 min |
 | [16×16 signed multiplier](designs/mul16s/) | small | — | — | — | 4 h 18 min |
-| [32-bit barrel shifter](designs/shifter32/) | small | softreg | 14,368/14,368 groups × 3 runs, identical | 4 mutants not caught | – |
+| [32-bit barrel shifter](designs/shifter32/) | small | softreg | 14,368/14,368 groups × 3 runs, identical | 4 mutants not caught | 2 h 42 min |
 | [32-bit GCD unit](designs/gcd32/) | small | softreg | 50,000/50,000 groups × 3 runs, identical | ASIC_SS; 5 mutants not caught | 2 h 36 min |
 | [4-way arbiter, formally proved](designs/rr4/) | small | — | — | 1 mutants not caught | 23 min |
 | [64-bit bit-manipulation unit](designs/bitcount/) | small | softreg | 30,230/30,230 groups × 3 runs, identical | — | 4 h 58 min |
@@ -72,7 +74,7 @@ The LLM accelerators, the designs in section 2 and the chip fleet use the same F
 | [CRC-32 stream unit](designs/crc32-stream/) | small | softreg | 100/100 groups × 3 runs, identical | 4 mutants not caught | 1 h 34 min |
 | [Frequency meter](designs/freq-meter/) | small | softreg | 563/563 groups × 3 runs, identical | — | 6 h 30 min |
 | [Gray-code converter and counter](designs/gray-conv/) | small | softreg | 42,401/42,401 groups × 3 runs, identical | 1 mutants not caught | 4 h 8 min |
-| [Half-precision float unit](designs/fp16-unit/) | small | softreg | 102,717/102,717 groups × 3 runs, identical | 54 mutants not caught | – |
+| [Half-precision float unit](designs/fp16-unit/) | small | softreg | 102,717/102,717 groups × 3 runs, identical | 54 mutants not caught | 3 h 45 min |
 | [INT8 dot product, 8 lanes](designs/int8-dot8/) | small | softreg | 2,500/2,500 groups × 3 runs, identical | 5 mutants not caught | 8 h 1 min |
 | [Integer square root](designs/isqrt32/) | small | softreg | 62,286/62,286 groups × 3 runs, identical | — | 6 h 50 min |
 | [Machine-mode CSRs and traps](designs/csr-m/) | small | — | — | 4 mutants not caught | 5 h 7 min |

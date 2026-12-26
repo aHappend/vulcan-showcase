@@ -16,6 +16,8 @@ Logical and arithmetic shifts and rotates in one cycle.
 | Timing | 4 corners closed at 100 MHz; design paths setup +6.578 ns |
 | ASIC | sky130hd, tt corner, 4.0 ns clock: fmax 279.4 MHz · 6,730 µm² · 590 cells · 3.27 mW |
 | Mutation | 76 mutants, 72 caught; 4 not caught at delivery. The lead read the diffs and judged them equivalent; no run. |
+| RTL | 2 files, 172 lines |
+| Time | 2 h 42 min effective (3 h 23 min wall) |
 
 ## Not met
 

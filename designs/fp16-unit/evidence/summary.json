@@ -132,15 +132,21 @@
   }
  },
  "rtl": {
-  "files": null,
-  "lines": null,
+  "files": 2,
+  "lines": 413,
   "ip_files": 0,
   "ip_lines": 0,
   "ip_used": [],
   "ip_modified": []
  },
- "bench": null,
- "time": null,
+ "bench": {
+  "lines": 1449,
+  "files": 14
+ },
+ "time": {
+  "effective_min": 225,
+  "wall_min": 242
+ },
  "clean": false,
  "not_met": [],
  "requirements": [
